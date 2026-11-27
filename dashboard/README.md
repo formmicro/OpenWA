@@ -1,10 +1,10 @@
-# OpenWA Dashboard
+# Bella Mensageria Dashboard
 
 <p align="center">
-  <img src="../docs/logo/openwa_logo.webp" alt="OpenWA Logo" width="120"/>
+  <img src="../docs/logo/bella-mensageria-icon.svg" alt="Bella Mensageria" width="120"/>
 </p>
 
-Modern web dashboard for managing OpenWA WhatsApp API Gateway sessions, webhooks, and infrastructure.
+Modern web dashboard for managing Bella Mensageria WhatsApp sessions, webhooks, and infrastructure. Bella Mensageria is the Bella Gestão component built on the OpenWA WhatsApp API Gateway.
 
 ## ✨ Features
 
@@ -96,4 +96,4 @@ VITE_WS_URL=http://localhost:2785
 
 ## 📄 License
 
-MIT License - Part of the [OpenWA](https://github.com/rmyndharis/OpenWA) project.
+MIT License - Bella Mensageria is based on the [OpenWA](https://github.com/rmyndharis/OpenWA) project.

@@ -1,10 +1,11 @@
 <p align="center">
-  <img src="docs/logo/openwa_logo.webp" alt="OpenWA Logo" width="200"/>
+  <img src="docs/logo/bella-mensageria-icon.svg" alt="Bella Mensageria" width="200"/>
 </p>
 
-<h1 align="center">OpenWA</h1>
+<h1 align="center">Bella Mensageria</h1>
 <p align="center">
-  <strong>Open Source WhatsApp API Gateway</strong>
+  <strong>Gestão de sessões de WhatsApp da Bella Gestão</strong><br/>
+  <sub>Baseado no <a href="https://github.com/rmyndharis/OpenWA">OpenWA</a>, gateway open source de API do WhatsApp (licença MIT).</sub>
 </p>
 
 <p align="center">
