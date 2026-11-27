@@ -61,8 +61,8 @@
 }
 
 .infrastructure-page .status-indicator.connected {
-  background: rgba(37, 211, 102, 0.1);
-  color: var(--primary-text);
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+  color: var(--success-text);
 }
 
 .infrastructure-page .status-indicator.disconnected {
@@ -100,7 +100,7 @@
 
 .infrastructure-page .radio-option.selected {
   border-color: var(--primary);
-  background: rgba(37, 211, 102, 0.05);
+  background: color-mix(in srgb, var(--primary) 5%, transparent);
 }
 
 /* Hidden but focusable: display: none would take the radio out of the tab order, and the arrow keys
@@ -208,7 +208,7 @@
 .infrastructure-page .form-group select:focus {
   box-shadow:
     0 0 0 1px var(--focus-ring),
-    0 0 0 3px rgba(37, 211, 102, 0.1);
+    0 0 0 3px var(--focus-glow);
 }
 
 .infrastructure-page .form-group small {
@@ -358,10 +358,10 @@
   color: var(--warning-text);
 }
 .infrastructure-page .stat-item.completed .value {
-  color: var(--primary-text);
+  color: var(--success-text);
 }
 .infrastructure-page .stat-item.completed .label {
-  color: var(--primary-text);
+  color: var(--success-text);
 }
 .infrastructure-page .stat-item.failed .value {
   color: var(--error-text);

@@ -59,7 +59,7 @@
   border-color: var(--focus-ring);
   box-shadow:
     0 0 0 1px var(--focus-ring),
-    0 0 0 3px rgba(37, 211, 102, 0.1);
+    0 0 0 3px var(--focus-glow);
 }
 
 /* From 601px wide enough, with the padding above, for the longest field and operator label in every shipped
@@ -187,7 +187,7 @@
   border-color: var(--focus-ring);
   box-shadow:
     0 0 0 1px var(--focus-ring),
-    0 0 0 3px rgba(37, 211, 102, 0.1);
+    0 0 0 3px var(--focus-glow);
 }
 
 .filter-case {
@@ -225,7 +225,7 @@
 .enum-tag.selected {
   background: var(--primary);
   border-color: var(--primary);
-  color: #0f172a;
+  color: var(--primary-foreground);
 }
 
 /* Chips input with autocomplete */
@@ -250,8 +250,8 @@
   align-items: center;
   gap: 0.25rem;
   padding: 0.125rem 0.375rem;
-  background: rgba(37, 211, 102, 0.15);
-  border: 1px solid rgba(37, 211, 102, 0.25);
+  background: color-mix(in srgb, var(--primary) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
   color: var(--primary-text);
   border-radius: 6px;
   font-size: 0.75rem;
@@ -290,7 +290,7 @@
   border-color: var(--focus-ring);
   box-shadow:
     0 0 0 1px var(--focus-ring),
-    0 0 0 3px rgba(37, 211, 102, 0.1);
+    0 0 0 3px var(--focus-glow);
 }
 
 /* keep the yes/no select compact rather than filling the value column */

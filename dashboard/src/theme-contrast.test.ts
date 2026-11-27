@@ -122,24 +122,35 @@ test('the outgoing bubble draws its links in their own token, and a quote its li
   assert.match(chatRule('.chats-page .message-bubble.outgoing .quote-body a'), /color:\s*var\(--chat-link-out\)/);
 });
 
-// The accent fill is one green in every theme. The New group check mark sits on it, and the group dialog's tile draws
-// its glyph on a gradient from a lighter green into it: as graphics each needs 3:1 on every colour under it.
+// The accent fill is the brand fill (a lighter plum in the dark themes). The New group check mark sits on it, and the
+// group dialog's tile draws its glyph on a gradient from a lighter mix of it into it, in the brand's foreground: as
+// graphics each needs 3:1 on every colour under it, in each theme.
 test('the glyphs drawn on the accent fill clear 3:1 on it, and on both ends of the group tile gradient', () => {
-  const accent = rgb(chatToken(chatBlock('.chats-page {'), '--chat-accent'));
   const check = chatRule('.chats-page .select-check.checked');
   assert.match(check, /background:\s*var\(--chat-accent\)/);
   const tile = chatRule('.chats-page .group-info-tile');
-  const light = /background:\s*linear-gradient\(135deg, (#[0-9a-f]{6}), var\(--chat-accent\)\)/.exec(tile)?.[1];
-  assert.ok(light, 'the group tile is no longer the gradient this test measures');
-  for (const [name, rule, fills] of [
-    ['check mark', check, [accent]],
-    ['group tile', tile, [rgb(light), accent]],
-  ] as const) {
-    const glyph = /(?:^|;)\s*color:\s*(#[0-9a-f]{6})/.exec(rule)?.[1];
-    assert.ok(glyph, `the ${name} sets no glyph colour of its own`);
-    for (const fill of fills) {
-      const ratio = contrast(rgb(glyph), fill);
-      assert.ok(ratio >= 3, `the ${name} glyph is ${ratio.toFixed(2)}:1 on its fill`);
+  const mixed =
+    /background:\s*linear-gradient\(135deg, color-mix\(in srgb, var\(--chat-accent\) (\d+)%, #ffffff\), var\(--chat-accent\)\)/.exec(
+      tile,
+    )?.[1];
+  assert.ok(mixed, 'the group tile is no longer the gradient this test measures');
+  for (const [chatAnchor, appAnchor] of [
+    [CHAT_ANCHORS[0], LIGHT],
+    [CHAT_ANCHORS[1], DARK],
+    [CHAT_ANCHORS[2], DARK_MEDIA],
+  ]) {
+    const accent = rgb(chatToken(chatBlock(chatAnchor), '--chat-accent'));
+    const lighter = accent.map(c => c * (Number(mixed) / 100) + 255 * (1 - Number(mixed) / 100));
+    const glyph = rgb(hexOf(blockAfter(appAnchor), '--primary-foreground'));
+    for (const [name, rule, fills] of [
+      ['check mark', check, [accent]],
+      ['group tile', tile, [lighter, accent]],
+    ] as const) {
+      assert.match(rule, /(?:^|;)\s*color:\s*var\(--primary-foreground\)/, `the ${name} sets no brand foreground`);
+      for (const fill of fills) {
+        const ratio = contrast(glyph, fill);
+        assert.ok(ratio >= 3, `${chatAnchor} the ${name} glyph is ${ratio.toFixed(2)}:1 on its fill`);
+      }
     }
   }
 });
@@ -395,14 +406,18 @@ test('every status text twin clears 4.5:1 on the translucent fill its own rule p
     const css = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       const color = /(?:^|;)\s*color:\s*var\((--(?:error|success|warning|primary)-text)\)/.exec(rule[2]);
-      const fill = /(?:^|;)\s*background(?:-color)?:\s*rgba\(\s*(\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/.exec(rule[2]);
-      if (!color || !fill) continue;
+      // A tint is written as a literal (rgba) or mixed from a token, which follows the theme.
+      const literal = /(?:^|;)\s*background(?:-color)?:\s*rgba\(\s*(\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/.exec(rule[2]);
+      const mixed =
+        /(?:^|;)\s*background(?:-color)?:\s*color-mix\(in srgb, var\((--[\w-]+)\) (\d+)%, transparent\)/.exec(rule[2]);
+      if (!color || (!literal && !mixed)) continue;
       checked++;
-      const tint = mix([Number(fill[1]), Number(fill[2]), Number(fill[3])], Number(fill[4]), white);
-      const ratio = contrast(rgb(hexOf(light, color[1])), tint);
+      const hue = literal ? [Number(literal[1]), Number(literal[2]), Number(literal[3])] : rgb(hexOf(light, mixed![1]));
+      const alpha = literal ? Number(literal[4]) : Number(mixed![2]) / 100;
+      const ratio = contrast(rgb(hexOf(light, color[1])), mix(hue, alpha, white));
       if (ratio < 4.5) {
         offenders.push(
-          `${file.slice(root.length + 1)}: ${rule[1].trim()} ${color[1]} ${ratio.toFixed(2)}:1 on ${fill[4]}`,
+          `${file.slice(root.length + 1)}: ${rule[1].trim()} ${color[1]} ${ratio.toFixed(2)}:1 on ${alpha}`,
         );
       }
     }
@@ -457,25 +472,23 @@ test('the focus ring clears 3:1 on every surface it is drawn on, in both themes'
   }
 });
 
-// The enabled badge of a plugin instance paints --primary-soft, so its text is the brand green twin: --success-text is
-// a different green, and on the 18 percent tint of the dark theme it measured 4.48:1.
+// Enabled is a status, so the badge is drawn in the success colour and not in the brand's. The tint stays at one
+// strength in every theme: on an 18 percent tint over the dark card the dark success text measured 4.48:1.
 test('the enabled badge of a plugin instance clears 4.5:1 on its tint in every theme', () => {
   const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'components/PluginInstances.css'), 'utf8');
   const rule =
-    /\.plugin-instances \.pi-badge\.on\s*\{[^}]*background:\s*var\(--primary-soft\);[^}]*color:\s*var\((--[\w-]+)\)/.exec(
+    /\.plugin-instances \.pi-badge\.on\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--success\) (\d+)%, transparent\);[^}]*color:\s*var\((--success-text)\)/.exec(
       css,
     );
-  assert.ok(rule, 'PluginInstances.css no longer paints the enabled badge on --primary-soft');
-  for (const [anchor, alpha] of [
-    [LIGHT, 0.12],
-    [DARK, 0.18],
-    [DARK_MEDIA, 0.18],
-  ] as const) {
+  assert.ok(rule, 'PluginInstances.css no longer paints the enabled badge in the success colour');
+  const [alpha, text] = [Number(rule[1]) / 100, rule[2]];
+  for (const anchor of [LIGHT, ...DARKS]) {
     const block = blockAfter(anchor);
     for (const surface of ['--bg-white', '--bg-light']) {
-      const tint = mix(rgb(hexOf(blockAfter(LIGHT), '--primary')), alpha, rgb(hexOf(block, surface)));
-      const ratio = contrast(rgb(hexOf(block, rule[1])), tint);
-      assert.ok(ratio >= 4.5, `${anchor} ${rule[1]} on the badge over ${surface} is ${ratio.toFixed(2)}:1`);
+      // Each block paints the tint from its own --success (the dark blocks set their own).
+      const tint = mix(rgb(hexOf(block, '--success')), alpha, rgb(hexOf(block, surface)));
+      const ratio = contrast(rgb(hexOf(block, text)), tint);
+      assert.ok(ratio >= 4.5, `${anchor} ${text} on the badge over ${surface} is ${ratio.toFixed(2)}:1`);
     }
   }
 });
@@ -488,7 +501,7 @@ test('the search match and the Number Checker highlight pill clear AA in both th
     );
   assert.ok(mark, 'GlobalSearch.css no longer styles the match with a hex colour on a token fill');
   const pill =
-    /\.nc-format-pill\.highlight\s*\{[^}]*background:\s*rgba\(37,\s*211,\s*102,\s*([\d.]+)\)[^}]*?color:\s*var\((--[\w-]+)\)/.exec(
+    /\.nc-format-pill\.highlight\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--primary\) (\d+)%, transparent\)[^}]*?color:\s*var\((--[\w-]+)\)/.exec(
       read('NumberChecker.css'),
     );
   assert.ok(pill, 'NumberChecker.css no longer styles the highlight pill with a token colour');
@@ -497,7 +510,8 @@ test('the search match and the Number Checker highlight pill clear AA in both th
     // The amber fill is the same in both themes, so the dark text on it must hold in both.
     const onAmber = contrast(rgb(mark[2]), rgb(hexOf(blockAfter(LIGHT), mark[1])));
     assert.ok(onAmber >= 4.5, `${anchor} match text on the amber is ${onAmber.toFixed(2)}:1`);
-    const tint = mix(rgb(hexOf(blockAfter(LIGHT), '--primary')), Number(pill[1]), rgb(hexOf(block, '--bg-white')));
+    const brand = rgb(hexOf(blockAfter(LIGHT), '--primary'));
+    const tint = mix(brand, Number(pill[1]) / 100, rgb(hexOf(block, '--bg-white')));
     const onTint = contrast(rgb(hexOf(block, pill[2])), tint);
     assert.ok(onTint >= 4.5, `${anchor} pill text on the green tint is ${onTint.toFixed(2)}:1`);
   }

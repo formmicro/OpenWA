@@ -54,13 +54,28 @@ backed by `localStorage` — there is no Zustand store.
    control shapes are not covered by it.
    Brand and status colours are split in two: `--primary`, `--error`, `--success` and `--warning` are
    fill colours for buttons, borders and tints, and `--primary-text`, `--error-text`, `--success-text`
-   and `--warning-text` are darkened twins for anything rendered as text or an icon. As foregrounds
-   the originals measure 1.98:1, 3.76:1, 2.28:1 and 2.15:1 on white. Each twin is set from the
-   darkest surface it actually lands on, which is the 10 to 22 percent tint of its own hue that the
-   badges and callouts paint behind it, not white. Dark restates primary, success and warning as the
-   originals, which are 6:1 or better on the dark surfaces, and lightens error to `#f77b7b`, which
-   clears 4.65:1 on the 20 percent error tint over Slate 800, because the original measures 3.89:1
-   on Slate 800 (`#1e293b`), the dark card surface.
+   and `--warning-text` are separate tokens for anything rendered as text or an icon. In the light theme the
+   brand plum (`#8e1b54`, 8.62:1 on white) and the error `#a3401c` (6.35:1) already clear AA as text, but the
+   success green and the warning amber do not (3.71:1 and 2.20:1 on white), so their twins are darkened
+   (`#17603c`, `#8a4b06`). Each twin is set from the darkest surface it actually lands on, which is the 10 to
+   22 percent tint of its own hue that the badges and callouts paint behind it, not white. The dark blocks
+   restate `--primary-text` (`#e883b0`, 6.83:1 on the dark card `#1e1a17`), `--error-text` and `--success-text` as
+   literal values rather than `var()` aliases, because the contrast tests resolve a token in its own block.
+
+   The palette is the Bella Gestão one: plum brand, cream page (`#fbf6f3`), warm text and borders, Plus Jakarta
+   Sans for the interface and Source Serif 4 for the page title (`h1`) only. The serif is bundled
+   (`@fontsource-variable/source-serif-4`) because the gateway CSP allows fonts from its own origin; it covers
+   Latin only, so for Hebrew, Arabic, Hindi, Telugu, Korean and Chinese the title keeps the font of the page.
+   Shared components follow the same pattern: buttons and fields are 14px with 8px radius, cards and the modal
+   12 to 14px, the current menu item carries a 4px bar on its starting edge (`inset-inline-start`, so RTL mirrors
+   it), table headers are weight 600 and tables use tabular figures. The chat page keeps its own tokens
+   (`--chat-*`) in the same palette: the accent is the brand plum, the sent bubble a light rose, and the read tick
+   and links stay blue.
+   No rule assumes which colour the brand is. Text and icons on a `--primary` or `--primary-hover` fill are drawn in
+   `--primary-foreground`, which a theme restates together with `--primary`, and a tint of the brand is mixed from the
+   token (`color-mix(in srgb, var(--primary) …)`, or `--focus-glow` for the halo of a focused field). A state that says
+   something works (connected, ready, active, enabled) is drawn in `--success` and `--success-text`, not in the brand
+   colour. `dashboard/src/primary-foreground.test.ts` fails the build on each of these.
    Text fields, selects and textareas draw their border at rest in `--control-border`, not in the card
    hairline `--border` (1.23:1 on white): it is 3:1 or better (SC 1.4.11) on every surface a field is
    drawn on or filled with, in the light theme and in both dark paths, and the box around a search

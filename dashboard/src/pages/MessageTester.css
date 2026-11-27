@@ -78,7 +78,7 @@
 .message-tester .form-group select:focus {
   box-shadow:
     0 0 0 1px var(--focus-ring),
-    0 0 0 3px rgba(37, 211, 102, 0.1);
+    0 0 0 3px var(--focus-glow);
 }
 
 .message-tester .form-group textarea {
@@ -119,7 +119,7 @@
 
 .message-tester .toggle-group button.active {
   background: var(--primary);
-  color: #0f172a;
+  color: var(--primary-foreground);
 }
 
 .message-tester .send-btn {
@@ -131,7 +131,7 @@
   padding: 0.875rem 1.5rem;
   font-size: 1rem;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--primary-foreground);
   background: var(--primary);
   border: none;
   border-radius: var(--radius);
@@ -160,8 +160,8 @@
 }
 
 .message-tester .response-status.success {
-  background: rgba(37, 211, 102, 0.1);
-  color: var(--primary-text);
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+  color: var(--success-text);
 }
 
 .message-tester .response-status.error {
@@ -534,8 +534,8 @@
 }
 
 .message-tester .batch-badge.completed {
-  background: rgba(37, 211, 102, 0.12);
-  color: var(--primary-text);
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  color: var(--success-text);
 }
 
 .message-tester .batch-badge.failed {

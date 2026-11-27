@@ -35,11 +35,25 @@ body {
   min-height: 100vh;
 }
 
+/* The page title is the one serif of the dashboard (the Bella Gestão pattern); everything else stays in the sans-serif. */
 h1 {
-  font-size: 1.875rem;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
   color: var(--text-primary);
   margin: 0;
+  letter-spacing: -0.01em;
+}
+
+/* The serif covers Latin only: a title in a script it lacks keeps the font the page uses for that script. */
+html:lang(he) h1,
+html:lang(ar) h1,
+html:lang(hi) h1,
+html:lang(te) h1,
+html:lang(ko) h1,
+html:lang(zh) h1 {
+  font-family: inherit;
+  font-weight: 700;
   letter-spacing: -0.025em;
 }
 
@@ -107,8 +121,8 @@ html {
   /* Guarded with :not([data-theme='dark']): when the OS prefers light but the user explicitly
      picked the dark theme, the app's own choice must win (otherwise the root is force-whitened). */
   :root:not([data-theme='dark']) {
-    color: #213547;
-    background-color: #ffffff;
+    color: var(--text-primary);
+    background-color: var(--bg-light);
   }
 }
 
@@ -118,15 +132,15 @@ select {
   -webkit-appearance: none;
   -moz-appearance: none;
   width: 100%;
-  padding: 0.75rem 2.5rem 0.75rem 1rem;
+  padding: 0.5rem 2.5rem 0.5rem 0.75rem;
   /* The chevron below sits in the end padding; a page rule with its own padding must not take that
      room back, or a long value runs under the arrow. */
   padding-inline-end: 2.5rem !important;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-family: inherit;
   color: var(--text-primary);
   background-color: var(--bg-white, #fff);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238A7780' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
   background-size: 16px;
@@ -146,7 +160,7 @@ select:focus {
   border-color: var(--focus-ring);
   box-shadow:
     0 0 0 1px var(--focus-ring),
-    0 0 0 3px rgba(37, 211, 102, 0.1);
+    0 0 0 3px var(--focus-glow);
 }
 
 select:disabled {
@@ -182,7 +196,7 @@ select:disabled {
 /* Modal Card */
 .modal {
   background: var(--bg-white, #fff);
-  border-radius: 16px;
+  border-radius: 14px;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   width: 90%;
   max-width: 480px;
@@ -225,7 +239,7 @@ select:disabled {
 
 .modal-header h2 {
   font-size: 1.25rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-primary, #1e293b);
   margin: 0;
   text-transform: none;
@@ -242,17 +256,17 @@ select:disabled {
 .modal-body > label {
   display: block;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-secondary, #64748b);
   margin-bottom: 0.5rem;
 }
 
 .modal-body input {
   width: 100%;
-  padding: 0.875rem 1rem;
+  padding: 0.5rem 0.75rem;
   border: 1px solid var(--control-border);
   border-radius: 8px;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   background: var(--bg-light, #f8fafc);
   transition: all 0.2s;
   box-sizing: border-box;
@@ -264,7 +278,7 @@ select:disabled {
   background: var(--bg-white, #fff);
   box-shadow:
     0 0 0 1px var(--focus-ring),
-    0 0 0 3px rgba(37, 211, 102, 0.1);
+    0 0 0 3px var(--focus-glow);
 }
 
 /* The rule above is meant for TEXT inputs. Radios/checkboxes would otherwise stretch to width:100%
@@ -337,13 +351,13 @@ input[type='radio']:not(.toggle-switch input):focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.75rem 1.25rem;
+  padding: 0.5rem 1rem;
   background: var(--bg-light, #f8fafc);
   color: var(--text-secondary, #64748b);
   border: 1px solid var(--border, #e2e8f0);
   border-radius: 8px;
-  font-size: 0.9375rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
   cursor: pointer;
   transition: all 0.2s;
 }
@@ -365,21 +379,21 @@ input[type='radio']:not(.toggle-switch input):focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.75rem 1.25rem;
-  background: var(--primary, #25d366);
+  padding: 0.5rem 1rem;
+  background: var(--primary);
   /* Dark text on the WhatsApp green: 9.0:1 (AAA). White was 1.98:1, failing even the AA
      large-text floor - the single worst contrast pair in the dashboard. */
-  color: #0f172a;
+  color: var(--primary-foreground);
   border: none;
   border-radius: 8px;
-  font-size: 0.9375rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--primary-hover, #1da851);
+  background: var(--primary-hover);
 }
 
 .btn-primary:disabled {
@@ -392,13 +406,13 @@ input[type='radio']:not(.toggle-switch input):focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.75rem 1.25rem;
+  padding: 0.5rem 1rem;
   background: var(--error, #ef4444);
   color: #fff;
   border: none;
   border-radius: 8px;
-  font-size: 0.9375rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
   cursor: pointer;
   transition: all 0.2s;
 }
@@ -480,7 +494,7 @@ input[type='search'] {
 
 /* Select dropdown caret on the opposite side */
 [dir='rtl'] select {
-  padding: 0.75rem 1rem 0.75rem 2.5rem;
+  padding: 0.5rem 0.75rem 0.5rem 2.5rem;
   background-position: left 0.75rem center;
 }
 
@@ -584,4 +598,10 @@ input[type='search'] {
   .btn-danger {
     border: 1px solid ButtonText;
   }
+}
+
+/* Figures in a table line up by column (the Bella Gestão pattern). */
+table,
+.table-row {
+  font-variant-numeric: tabular-nums;
 }

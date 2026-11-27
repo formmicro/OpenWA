@@ -73,8 +73,8 @@
   white-space: nowrap;
 }
 .plugin-instances .pi-badge.on {
-  background: var(--primary-soft);
-  color: var(--primary-text);
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  color: var(--success-text);
 }
 .plugin-instances .pi-badge.off {
   background: var(--bg-light);
@@ -174,5 +174,5 @@
   border-color: var(--focus-ring);
   box-shadow:
     0 0 0 1px var(--focus-ring),
-    0 0 0 3px rgba(37, 211, 102, 0.1);
+    0 0 0 3px var(--focus-glow);
 }

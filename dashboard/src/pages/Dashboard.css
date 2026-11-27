@@ -20,8 +20,8 @@
 }
 
 .dashboard .status-badge.connected {
-  background: rgba(37, 211, 102, 0.1);
-  color: var(--primary-text);
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+  color: var(--success-text);
 }
 
 .dashboard .status-badge.disconnected {
@@ -168,7 +168,7 @@
   background: var(--bg-light);
   border-radius: var(--radius) var(--radius) 0 0;
   font-size: 0.7rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -233,8 +233,8 @@
 }
 
 .dashboard .status-pill.ready {
-  background: rgba(37, 211, 102, 0.1);
-  color: var(--primary-text);
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+  color: var(--success-text);
 }
 
 .dashboard .status-pill.initializing,
