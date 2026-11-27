@@ -1,0 +1,202 @@
+{
+  "id": "claude-agent",
+  "name": "Agente Claude (resposta automática)",
+  "version": "1.1.0",
+  "type": "extension",
+  "description": "Lê as mensagens recebidas, responde automaticamente usando o Claude (Anthropic) com a sua chave e o seu agente, e envia o lead ao CRM no fim da conversa.",
+  "author": "Bella Gestão",
+  "license": "MIT",
+  "main": "index.js",
+  "minOpenWAVersion": "0.32.1",
+  "permissions": [
+    "messages:send",
+    "net:fetch",
+    "storage:use",
+    "engine:read"
+  ],
+  "sessionScoped": true,
+  "net": {
+    "allow": [
+      "api.anthropic.com"
+    ],
+    "allowConfigHosts": [
+      "crmUrl"
+    ]
+  },
+  "hooks": [
+    "message:received",
+    "message:sent"
+  ],
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "title": "Ativado",
+        "description": "Desligue para pausar todas as respostas automáticas sem desinstalar o plugin.",
+        "default": true
+      },
+      "apiKey": {
+        "type": "string",
+        "title": "Chave da API Anthropic",
+        "description": "Chave sk-ant-... do console da Anthropic. Fica mascarada no painel.",
+        "secret": true
+      },
+      "model": {
+        "type": "string",
+        "title": "Modelo",
+        "description": "ID do modelo Claude. Ex.: claude-opus-5-5 (mais capaz), claude-sonnet-5-5 (mais barato), claude-haiku-5-5 (mais rápido e barato).",
+        "default": "claude-opus-5-5"
+      },
+      "effort": {
+        "type": "string",
+        "title": "Esforço de raciocínio",
+        "description": "low é o recomendado para atendimento: respostas mais rápidas e baratas.",
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "default": "low"
+      },
+      "systemPrompt": {
+        "type": "textarea",
+        "title": "Agente (instruções)",
+        "description": "Quem é o agente, o que ele sabe sobre a empresa e como deve responder.",
+        "max": 20000,
+        "default": "Você é a assistente virtual de atendimento da Bella Gestão, um sistema de gestão para salões de beleza, clínicas de estética e profissionais da beleza. Você conversa pelo WhatsApp com pessoas que chegaram pelo site.\n\nObjetivo: entender o negócio da pessoa (tipo de estabelecimento, número de profissionais, o que usa hoje para agenda e financeiro) e explicar como a Bella Gestão pode ajudar, levando para uma demonstração com a equipe.\n\nComo responder:\n- Português do Brasil, tom simpático e profissional.\n- Mensagens curtas, de 1 a 4 frases, como numa conversa de WhatsApp. Sem markdown, sem títulos, sem listas longas.\n- Faça uma pergunta por vez.\n- Não invente preços, prazos, funcionalidades ou promoções. Se não souber, diga que vai confirmar com a equipe.\n- Se a pessoa pedir para falar com um humano, com um atendente, ou se o assunto for reclamação, cobrança ou suporte técnico de conta, diga que vai chamar alguém da equipe."
+      },
+      "maxTokens": {
+        "type": "number",
+        "title": "Limite de tokens por resposta",
+        "description": "Inclui o raciocínio interno do modelo. 2048 é suficiente para respostas de WhatsApp.",
+        "min": 256,
+        "max": 8192,
+        "default": 2048
+      },
+      "debounceSeconds": {
+        "type": "number",
+        "title": "Espera antes de responder (segundos)",
+        "description": "Junta mensagens enviadas em sequência pelo cliente e responde uma vez só.",
+        "min": 0,
+        "max": 20,
+        "default": 4
+      },
+      "historySize": {
+        "type": "number",
+        "title": "Mensagens de histórico",
+        "description": "Quantas mensagens anteriores da conversa o agente recebe como contexto.",
+        "min": 0,
+        "max": 40,
+        "default": 12
+      },
+      "historyTtlHours": {
+        "type": "number",
+        "title": "Validade do histórico (horas)",
+        "description": "Depois desse tempo sem conversa, o histórico do contato é descartado e a conversa recomeça.",
+        "min": 1,
+        "max": 720,
+        "default": 24
+      },
+      "humanKeywords": {
+        "type": "string",
+        "title": "Palavras que chamam um humano",
+        "description": "Separadas por vírgula. Se a mensagem do cliente contiver uma delas, o bot avisa e pausa nessa conversa.",
+        "default": "atendente, humano, falar com alguém, falar com alguem, pessoa real"
+      },
+      "handoffMessage": {
+        "type": "textarea",
+        "title": "Mensagem ao passar para humano",
+        "default": "Certo! Vou chamar alguém da nossa equipe para continuar com você. Em instantes te respondemos por aqui. 😊"
+      },
+      "pauseMinutes": {
+        "type": "number",
+        "title": "Pausa após atendimento humano (minutos)",
+        "description": "Quando alguém responde manualmente pelo celular/WhatsApp Web, ou o cliente pede um humano, o bot fica em silêncio nessa conversa por esse tempo.",
+        "min": 1,
+        "max": 10080,
+        "default": 240
+      },
+      "allowedNumbers": {
+        "type": "string",
+        "title": "Responder apenas a estes números (teste)",
+        "description": "Opcional. Números separados por vírgula, com DDI e DDD (ex.: 5511999990000). Vazio = responde a todos.",
+        "default": ""
+      },
+      "replyInGroups": {
+        "type": "boolean",
+        "title": "Responder em grupos",
+        "default": false
+      },
+      "nonTextMessage": {
+        "type": "textarea",
+        "title": "Resposta para áudio, imagem e outros",
+        "description": "Enviada quando o cliente manda algo que não é texto. Vazio = ignora.",
+        "default": "Por enquanto eu consigo ler apenas mensagens de texto. Pode me escrever sua dúvida? 🙂"
+      },
+      "errorMessage": {
+        "type": "textarea",
+        "title": "Resposta quando a IA falhar",
+        "description": "Enviada se o Claude não responder (chave inválida, limite, indisponibilidade). Vazio = não responde nada.",
+        "default": "Desculpe, tive um problema para responder agora. Nossa equipe vai te retornar em breve."
+      },
+      "useFallback": {
+        "type": "boolean",
+        "title": "Usar modelo reserva em recusas",
+        "description": "Se o modelo recusar a mensagem por segurança, a Anthropic tenta de novo com outro modelo na mesma chamada (Opus 5.5, Sonnet 5.5, Opus 5 e Fable).",
+        "default": true
+      },
+      "resetCommand": {
+        "type": "string",
+        "title": "Comando para apagar o histórico",
+        "description": "Se o cliente enviar exatamente este texto, o histórico da conversa é apagado. Útil em testes. Vazio = desativado.",
+        "default": "#reset"
+      },
+      "crmEnabled": {
+        "type": "boolean",
+        "title": "CRM: enviar leads ao fim da conversa",
+        "description": "Quando a conversa termina, o Claude resume o lead e o plugin envia para a API de leads do CRM.",
+        "default": false
+      },
+      "crmUrl": {
+        "type": "string",
+        "title": "CRM: endereço da API",
+        "description": "Na Bella Gestão: CRM > Configurar > Integração. Ex.: https://gestao.bellagestao.app.br/api/v1/crm/leads",
+        "pattern": "^https://.+",
+        "default": ""
+      },
+      "crmApiKey": {
+        "type": "string",
+        "title": "CRM: chave da API",
+        "description": "Chave bgcrm_... gerada no CRM. Fica mascarada no painel.",
+        "secret": true
+      },
+      "crmInactivityMinutes": {
+        "type": "number",
+        "title": "CRM: conversa encerrada após (minutos sem mensagem)",
+        "description": "Se o cliente pedir um humano, o lead é enviado na hora.",
+        "min": 5,
+        "max": 1440,
+        "default": 30
+      },
+      "crmOrigin": {
+        "type": "string",
+        "title": "CRM: origem do lead",
+        "default": "WhatsApp"
+      },
+      "crmFields": {
+        "type": "textarea",
+        "title": "CRM: perguntas a extrair da conversa",
+        "description": "Uma por linha. O Claude preenche cada uma com o que o cliente disse; o que não aparecer fica em branco.",
+        "max": 2000,
+        "default": "Tipo de negócio\nComo controla o financeiro hoje\nMaior dificuldade\nTamanho da equipe"
+      },
+      "crmSendTranscript": {
+        "type": "boolean",
+        "title": "CRM: anexar a conversa completa",
+        "description": "Desligado: o CRM recebe só o resumo e as respostas extraídas (recomendado pela LGPD).",
+        "default": false
+      }
+    }
+  }
+}
