@@ -65,11 +65,13 @@
   margin: -4px;
 }
 
+/* "Bella Mensageria" is 118px at this size, inside the 123px the header leaves the brand beside the logo and the collapse
+   control; at 1.125rem it was 146px and ended in an ellipsis at 100% text size. */
 .brand-name {
-  font-size: 1.125rem;
+  font-size: 0.9375rem;
   font-weight: 800;
   color: var(--text-primary);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.025em;
   overflow: hidden;
   text-overflow: ellipsis;
   /* The name is Latin text in every language, so under an Arabic or Hebrew page it kept its end and put the ellipsis in
@@ -191,8 +193,24 @@
 }
 
 .nav-item.active {
+  position: relative;
   background: var(--primary-soft);
   color: var(--primary-text);
+}
+
+/* The current page also carries a 4px bar on the starting edge (the Bella Gestão pattern); logical, so RTL mirrors it. */
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  inset-block: 0.5rem;
+  inset-inline-start: 0;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--primary-text);
+}
+
+[dir='rtl'] .nav-item.active::before {
+  border-radius: 4px 0 0 4px;
 }
 
 .nav-item.active svg {

@@ -1,46 +1,49 @@
 :root {
-  --primary: #25d366;
-  /* The brand green as FOREGROUND is 1.98:1 on white, far under the 4.5:1 AA needs for text.
-     It stays the fill colour; anything rendering it as text or an icon uses --primary-text, the same
-     hue darkened until it clears 4.5:1 on the light backgrounds it lands on: 5.28:1 on white, 5.04:1 on
-     --bg-light, and 4.82:1 on --primary-soft (4.63:1 over --bg-light), the tint the active sidebar item
-     uses. On the heaviest green tint a badge paints (18 percent over white) it measures 4.61:1. */
-  --primary-text: #167c3b;
-  /* The keyboard focus ring. WCAG 2.2 SC 1.4.11 asks 3:1 of a focus indicator; the brand fill measures 1.98:1 on white
-     and 1.74:1 on --primary-soft over --bg-light. --primary-text clears it on every surface a ring is drawn on: 5.28:1
-     on white, 5.04:1 on --bg-light and 4.63:1 on --primary-soft over --bg-light. In the dark theme it is the brand
-     green itself, 7.38:1 on --bg-white and 5.15:1 on --primary-soft over it. */
+  /* Bella Gestão palette: plum on a cream page. The brand is deep, so what reads on a brand fill is white
+     (--primary-foreground), and the brand is also the text and ring colour (8.62:1 on white, 8.04:1 on --bg-light). */
+  --primary: #8e1b54;
+  --primary-text: #8e1b54;
+  /* The keyboard focus ring. WCAG 2.2 SC 1.4.11 asks 3:1 of a focus indicator; --primary-text is 8.62:1 on white and
+     8.04:1 on --bg-light. In the dark theme it is the lighter brand, 6.83:1 on --bg-white. */
   --focus-ring: var(--primary-text);
-  --primary-hover: #1da851;
-  --primary-soft: rgba(37, 211, 102, 0.12);
-  --bg-light: #f8fafc;
+  --primary-hover: #6a1240;
+  --primary-soft: rgba(142, 27, 84, 0.1);
+  /* Text and icons drawn on a --primary or --primary-hover fill, never a literal colour: which one reads depends on the
+     brand. White on the plum, 8.62:1. A theme that changes --primary restates this with it
+     (primary-foreground.test.ts holds the pair to 4.5:1). */
+  --primary-foreground: #ffffff;
+  /* The soft halo around a focused field, outside its 1px ring. */
+  --focus-glow: color-mix(in srgb, var(--primary) 10%, transparent);
+  --bg-light: #fbf6f3;
   --bg-white: #ffffff;
   --bg-card: #ffffff;
-  --text-primary: #0f172a; /* Slate 900 */
-  --text-secondary: #475569; /* Slate 600 */
-  --text-muted: #64748b; /* Slate 500; 4.76:1 on white, 4.55:1 on --bg-light, 4.35:1 on --primary-soft */
-  --border: #e2e8f0; /* Slate 200 */
-  /* The border of a text field, select or textarea at rest. --border is the hairline of cards and dividers, 1.23:1 on
-     white, too faint to mark where a control ends: WCAG 2.2 SC 1.4.11 asks 3:1 of that boundary. This one is 3.51:1 on
-     white, 3.35:1 on --bg-light and 3.13:1 on the chat header and composer strip (#f0f2f5), the surfaces a field is
-     drawn on or filled with. Focus, hover and error keep their own borders. */
-  --control-border: #7b8aa0;
-  --error: #ef4444;
-  --success: #22c55e;
-  --warning: #f59e0b;
-  /* Status colours as FOREGROUND fail AA on light: error 3.76:1, success 2.28:1, warning 2.15:1.
-     They stay the fill/border colours; text and icons use these darkened twins. Each clears 4.5:1 on
-     white and on the heaviest tint of its own hue that a badge paints over white: error-text 4.84:1 on the
-     15 percent red of the Failed pill (4.62:1 where a badge sits on the 4 percent red of its result card), success-text 4.58:1 on an 18 percent green and warning-text 4.57:1 on
-     the 22 percent amber of Action required. A heavier tint needs a darker twin. */
-  --error-text: #b93232;
-  --success-text: #157b3b;
-  --warning-text: #935f06;
-  --info: #2563eb; /* Blue 600 — info/permission/log badges + qr-ready pill */
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --text-primary: #2a1720;
+  --text-secondary: #55414a;
+  --text-muted: #6e5560; /* 6.71:1 on white, 6.25:1 on --bg-light */
+  --border: #ecdde3;
+  /* The border of a text field, select or textarea at rest. --border is the hairline of cards and dividers, 1.31:1 on
+     white, too faint to mark where a control ends: WCAG 2.2 SC 1.4.11 asks 3:1 of that boundary. This one is 3.82:1 on
+     white, and the surfaces a field is drawn on or filled with keep it above 3:1. Focus, hover and error keep their own
+     borders. */
+  --control-border: #947c87;
+  --error: #a3401c;
+  --success: #25975b;
+  --warning: #ed9e2f;
+  /* Status colours as FOREGROUND: the success green is 3.71:1 on white and the warning amber 2.20:1, under the 4.5:1
+     text needs. They stay the fill/border colours; text and icons use these darkened twins. The error colour is a
+     terracotta, apart from the brand's plum, and is dark enough to be its own text (6.35:1 on white). Each twin has to
+     clear 4.5:1 on the heaviest tint of its own hue that a badge paints (error 15 percent, success 18, warning 22). */
+  --error-text: #a3401c;
+  --success-text: #17603c;
+  --warning-text: #8a4b06;
+  --info: #1f4a8f; /* info/permission/log badges + qr-ready pill; 8.63:1 on white */
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.05);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   --radius: 10px;
+  /* The page title: a serif, as in the Bella Gestão apps. Bundled (main.tsx), because the gateway CSP only lets a page
+     load fonts from its own origin. Scripts this font does not cover keep the sans-serif (index.css). */
+  --font-display: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
 }
 
 /* Dark Mode */
@@ -49,30 +52,36 @@
      app theme, not just the OS preference — otherwise toggling dark while the OS is light left
      native dropdowns rendered in the light scheme (#249). */
   color-scheme: dark;
-  --bg-light: #0f172a; /* Slate 900 */
-  --bg-white: #1e293b; /* Slate 800 */
-  --bg-card: #1e293b;
-  --text-primary: #f1f5f9; /* Slate 100 */
-  --text-secondary: #cbd5e1; /* Slate 300 */
-  --text-muted: #94a3b8; /* Slate 400; 5.71:1 on Slate 800 (AA) */
-  --border: #334155; /* Slate 700 */
-  /* The field border (see :root): 3.25:1 on --bg-white, 3.97:1 on --bg-light, 3.89:1 on the chat panel (#111b21) and
-     3.18:1 on the chat header and composer strip (#202c33). */
-  --control-border: #68788f;
-  --info: #60a5fa; /* Blue 400 — lighter so it reads over the dark translucent-blue tints */
+  --bg-light: #120f0d;
+  --bg-white: #1e1a17;
+  --bg-card: #1e1a17;
+  --text-primary: #f3f1f1;
+  --text-secondary: #cfc8c6;
+  --text-muted: #a49c9a; /* 6.42:1 on --bg-white */
+  --border: #383230;
+  /* The field border (see :root), above 3:1 on --bg-white and --bg-light and on the chat panel and header. */
+  --control-border: #7d716d;
+  --info: #3da5cd; /* lighter so it reads over the dark translucent-blue tints */
   /* The read tick on the dark outgoing bubble (#005c4b), where --info is 3.14:1: Sky 300 is 4.78:1, the 4.5:1 the glyph
      is held to. The delivered tick keeps the bubble's text colour (#e9edef), so the two stay apart by hue. */
   --read-tick: #7dd3fc;
-  /* On the dark surfaces success and warning already clear AA (6.42:1 and 6.81:1), so they
-     keep their base value; error is 3.89:1 on Slate 800 and is lightened instead, to a value that still
-     clears 4.65:1 on the darkest error tint behind it (20 percent over Slate 800). */
-  --error-text: #f77b7b;
-  --success-text: var(--success);
+  /* The brand is lighter here, as the plum is too dark for this surface. White on it is 3.81:1, so what reads on the
+     fill is the page's own dark colour (5.01:1). */
+  --primary: #d5558c;
+  --primary-hover: #e06b9d;
+  --primary-foreground: #120f0d;
+  /* On the dark surfaces success and warning clear AA as text, so they keep their base value; the error colour is
+     lightened to clear 4.5:1 on the darkest error tint behind it (20 percent over --bg-white). */
+  --error: #f04c55;
+  --error-text: #ff7b80;
+  --success: #24a965;
+  --success-text: #24a965;
+  --warning: #e69d25;
   --warning-text: var(--warning);
 
   --primary-soft: color-mix(in srgb, var(--primary) 18%, transparent);
-  /* On Slate 800 the brand green already measures 7.38:1, so dark keeps it for text too. */
-  --primary-text: var(--primary);
+  /* Lighter than the fill: the fill is 4.53:1 on --bg-white, this is 6.83:1 and clears the soft tint too. */
+  --primary-text: #e883b0;
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -2px rgb(0 0 0 / 0.3);
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.4);
@@ -91,26 +100,29 @@
        has no data-theme and relies solely on this block: without an explicit color-scheme the popup
        rendered light, leaving the light option text illegible (#249). */
     color-scheme: dark;
-    --bg-light: #0f172a;
-    --bg-white: #1e293b;
-    --bg-card: #1e293b;
-    --text-primary: #f1f5f9;
-    --text-secondary: #cbd5e1;
-    --text-muted: #94a3b8;
-    --border: #334155;
-    --control-border: #68788f;
-    --info: #60a5fa;
+    --bg-light: #120f0d;
+    --bg-white: #1e1a17;
+    --bg-card: #1e1a17;
+    --text-primary: #f3f1f1;
+    --text-secondary: #cfc8c6;
+    --text-muted: #a49c9a;
+    --border: #383230;
+    --control-border: #7d716d;
+    --info: #3da5cd;
     --read-tick: #7dd3fc;
-    /* On the dark surfaces success and warning already clear AA (6.42:1 and 6.81:1), so they
-       keep their base value; error is 3.89:1 on Slate 800 and is lightened instead, to a value that still
-       clears 4.65:1 on the darkest error tint behind it (20 percent over Slate 800). */
-    --error-text: #f77b7b;
-    --success-text: var(--success);
+    /* The brand pair of the dark theme (see [data-theme='dark']). */
+    --primary: #d5558c;
+    --primary-hover: #e06b9d;
+    --primary-foreground: #120f0d;
+    --error: #f04c55;
+    --error-text: #ff7b80;
+    --success: #24a965;
+    --success-text: #24a965;
+    --warning: #e69d25;
     --warning-text: var(--warning);
     --primary-soft: color-mix(in srgb, var(--primary) 18%, transparent);
-    /* Must be restated here, not inherited: the light value (#167c3b) measures 2.77:1 on Slate 800
-       and would fail worse than the brand green it replaced. On dark the brand green is 7.38:1. */
-    --primary-text: var(--primary);
+    /* Must be restated here, not inherited: the light value (#8e1b54) measures 2.00:1 on --bg-white. */
+    --primary-text: #e883b0;
     --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
     --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -2px rgb(0 0 0 / 0.3);
     --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.4);

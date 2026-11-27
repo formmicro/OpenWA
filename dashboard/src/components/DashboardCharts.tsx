@@ -31,13 +31,13 @@ const tooltipStyles = {
   itemStyle: { color: 'var(--text-primary)' },
 };
 
-// Stable, distinct color per message type (recharts needs literal colors). Keyed by type name, not
+// Stable, distinct color per message type (literal colors, except text: it takes the brand color of the theme). Keyed by type name, not
 // array index, so a slice keeps its color even when the set of present types changes between requests.
 // Covers every MESSAGE_TYPES value (the `satisfies` fails the build when one is missing). No color
 // repeats here or in the fallback palette, so no known type shares its color, not even with a type
 // that falls back.
 const TYPE_COLORS: Record<string, string> = {
-  text: '#25d366',
+  text: 'var(--primary)',
   image: '#3b82f6',
   contact: '#a855f7',
   document: '#f59e0b',
@@ -126,8 +126,8 @@ export function DashboardCharts() {
               <AreaChart data={timeSeries} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
                 <defs>
                   <linearGradient id="gSent" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#25d366" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#25d366" stopOpacity={0} />
+                    <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="var(--primary)" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="gReceived" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.4} />
@@ -143,7 +143,7 @@ export function DashboardCharts() {
                   type="monotone"
                   dataKey="sent"
                   name={t('dashboard.charts.sent')}
-                  stroke="#25d366"
+                  stroke="var(--primary)"
                   fill="url(#gSent)"
                   strokeWidth={2}
                 />
@@ -197,7 +197,12 @@ export function DashboardCharts() {
                     tickFormatter={(label: string) => isolate(shortenLabel(String(label)))}
                   />
                   <Tooltip {...tooltipStyles} />
-                  <Bar dataKey="count" name={t('dashboard.charts.messages')} fill="#25d366" radius={[0, 4, 4, 0]} />
+                  <Bar
+                    dataKey="count"
+                    name={t('dashboard.charts.messages')}
+                    fill="var(--primary)"
+                    radius={[0, 4, 4, 0]}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             )}

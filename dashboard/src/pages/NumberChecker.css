@@ -52,7 +52,7 @@
   padding: 0.5rem 1rem;
   border-radius: 6px;
   background: var(--primary);
-  color: #0f172a;
+  color: var(--primary-foreground);
   border: none;
   font-size: 0.875rem;
   font-weight: 600;
@@ -230,7 +230,7 @@
 
 .number-checker .nc-btn-primary {
   background: var(--primary);
-  color: #0f172a;
+  color: var(--primary-foreground);
 }
 
 .number-checker .nc-btn-primary:hover:not(:disabled) {
@@ -285,8 +285,8 @@
 }
 
 .number-checker .nc-result-card.success {
-  border-color: rgba(34, 197, 94, 0.4);
-  background: rgba(34, 197, 94, 0.04);
+  border-color: color-mix(in srgb, var(--success) 40%, transparent);
+  background: color-mix(in srgb, var(--success) 4%, transparent);
 }
 
 .number-checker .nc-result-card.not-found {
@@ -351,9 +351,9 @@
 }
 
 .number-checker .nc-status-badge.registered {
-  background: rgba(34, 197, 94, 0.15);
+  background: color-mix(in srgb, var(--success) 15%, transparent);
   color: var(--success-text);
-  border: 1px solid rgba(34, 197, 94, 0.3);
+  border: 1px solid color-mix(in srgb, var(--success) 30%, transparent);
 }
 
 .number-checker .nc-status-badge.unregistered {
@@ -541,7 +541,7 @@
 
 .number-checker .nc-filter-btn.active {
   background: var(--primary);
-  color: #0f172a;
+  color: var(--primary-foreground);
   border-color: var(--primary);
 }
 
@@ -590,8 +590,8 @@
 }
 
 .number-checker .nc-format-pill.highlight {
-  background: rgba(37, 211, 102, 0.12);
-  border-color: rgba(37, 211, 102, 0.35);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
   color: var(--primary-text);
   font-weight: 600;
 }
@@ -604,8 +604,8 @@
   font-size: 0.8125rem;
   padding: 0.55rem 0.85rem;
   border-radius: var(--radius);
-  background: rgba(37, 211, 102, 0.08);
-  border: 1px solid rgba(37, 211, 102, 0.25);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
   color: var(--text-primary);
   margin-top: 0.5rem;
 }

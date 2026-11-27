@@ -40,7 +40,7 @@ test('no stylesheet loads a remote font or stylesheet', () => {
 });
 
 test('every bundled family is named by the name its package registers', () => {
-  for (const family of ['Plus Jakarta Sans', 'JetBrains Mono', 'Heebo', 'Noto Sans Arabic']) {
+  for (const family of ['Plus Jakarta Sans', 'JetBrains Mono', 'Heebo', 'Noto Sans Arabic', 'Source Serif 4']) {
     for (const file of cssFiles) {
       const css = readFileSync(join(SRC, file), 'utf8');
       const plain = css.split(`'${family}'`).length - 1;
@@ -58,6 +58,7 @@ test('the entry point imports every bundled font', () => {
     '@fontsource-variable/jetbrains-mono',
     '@fontsource-variable/heebo',
     '@fontsource-variable/noto-sans-arabic',
+    '@fontsource-variable/source-serif-4',
   ]) {
     assert.ok(main.includes(`import '${spec}';`), `main.tsx does not import ${spec}`);
   }

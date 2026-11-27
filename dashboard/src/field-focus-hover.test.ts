@@ -323,7 +323,7 @@ test('the textareas of the API key and plugin instance dialogs state their own f
 
 test('the scan reads a field hover rule and flags a border fainter than the one at rest', () => {
   const rule = (selector: string, body: string): Scanned => ({ file: 'x.css', media: '', selectors: [selector], body });
-  // The themes the scan reports for a rule: the brand fill is 1.98:1 on white, under the border at rest there, and 7.38:1 on
+  // The themes the scan reports for a rule: the amber is 2.2:1 on white, under the border at rest there, and 8:1 on
   // the dark card, over it.
   const themes = (selector: string, body: string): string[] => [
     ...new Set(
@@ -333,12 +333,12 @@ test('the scan reads a field hover rule and flags a border fainter than the one 
     ),
   ];
   const everyTheme = ['light', 'dark theme', 'system dark'];
-  assert.deepEqual(themes('select:hover', 'border-color: var(--primary, #25d366)'), ['light']);
+  assert.deepEqual(themes('select:hover', 'border-color: var(--warning, #ed9e2f)'), ['light']);
   assert.deepEqual(themes('select:hover', 'border-color: var(--focus-ring)'), []);
   assert.deepEqual(themes('select:hover', 'border-color: var(--control-border)'), []);
   assert.deepEqual(themes('select:hover', 'border-color: var(--border)'), everyTheme);
   assert.deepEqual(
-    themes('.a .search-input:hover', 'border: 1px solid var(--primary)'),
+    themes('.a .search-input:hover', 'border: 1px solid var(--warning)'),
     ['light'],
     'a box, a shorthand',
   );

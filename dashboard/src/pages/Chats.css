@@ -1,33 +1,33 @@
 .chats-page {
-  /* Chat palette. Light values follow WhatsApp Web; the dark set below swaps them as a whole, so the rules
+  /* Chat palette. Light values follow the Bella Gestão palette; the dark set below swaps them as a whole, so the rules
      further down never need a theme branch of their own. */
   --chat-panel: var(--bg-white);
-  --chat-panel-header: #f0f2f5;
-  --chat-hover: #f5f6f6;
-  --chat-active: #f0f2f5;
-  --chat-divider: #e9edef;
-  --chat-wallpaper: #efeae2;
-  --chat-wallpaper-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='rgba%2884,72,56,0.07%29' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E %3Cpath d='M22 30h40a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H38l-12 10v-10h-4a8 8 0 0 1-8-8V38a8 8 0 0 1 8-8z'/%3E %3Cpath d='M150 40c0-7 9-11 14-5 5-6 14-2 14 5 0 9-14 17-14 17s-14-8-14-17z'/%3E %3Cpath d='M205 120l5 11 12 2-9 8 2 12-10-6-10 6 2-12-9-8 12-2z'/%3E %3Crect x='30' y='150' width='40' height='30' rx='6'/%3E%3Ccircle cx='50' cy='165' r='8'/%3E%3Cpath d='M40 150l4-6h12l4 6'/%3E %3Cpath d='M120 130l46-18-18 46-8-20z'/%3E%3Cpath d='M140 138l8-8'/%3E %3Ccircle cx='120' cy='210' r='12'/%3E%3Cpath d='M114 214c2 3 10 3 12 0'/%3E%3Cpath d='M115 206h.1M125 206h.1'/%3E %3Cpath d='M190 200h30M190 210h20M184 192h42v28h-42z'/%3E %3Cpath d='M90 70l6 6 12-12'/%3E%3Ccircle cx='99' cy='70' r='14'/%3E %3Cpath d='M200 70a10 10 0 1 1-1-8'/%3E%3Cpath d='M60 110h.1M70 110h.1M80 110h.1'/%3E %3C/svg%3E");
+  --chat-panel-header: #f6efeb;
+  --chat-hover: #f8f1ee;
+  --chat-active: #f1e6e1;
+  --chat-divider: #ecdde3;
+  --chat-wallpaper: #f3ebe6;
+  --chat-wallpaper-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='rgba%28110,85,96,0.07%29' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E %3Cpath d='M22 30h40a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H38l-12 10v-10h-4a8 8 0 0 1-8-8V38a8 8 0 0 1 8-8z'/%3E %3Cpath d='M150 40c0-7 9-11 14-5 5-6 14-2 14 5 0 9-14 17-14 17s-14-8-14-17z'/%3E %3Cpath d='M205 120l5 11 12 2-9 8 2 12-10-6-10 6 2-12-9-8 12-2z'/%3E %3Crect x='30' y='150' width='40' height='30' rx='6'/%3E%3Ccircle cx='50' cy='165' r='8'/%3E%3Cpath d='M40 150l4-6h12l4 6'/%3E %3Cpath d='M120 130l46-18-18 46-8-20z'/%3E%3Cpath d='M140 138l8-8'/%3E %3Ccircle cx='120' cy='210' r='12'/%3E%3Cpath d='M114 214c2 3 10 3 12 0'/%3E%3Cpath d='M115 206h.1M125 206h.1'/%3E %3Cpath d='M190 200h30M190 210h20M184 192h42v28h-42z'/%3E %3Cpath d='M90 70l6 6 12-12'/%3E%3Ccircle cx='99' cy='70' r='14'/%3E %3Cpath d='M200 70a10 10 0 1 1-1-8'/%3E%3Cpath d='M60 110h.1M70 110h.1M80 110h.1'/%3E %3C/svg%3E");
   --chat-bubble-in: #ffffff;
-  --chat-bubble-out: #d9fdd3;
-  --chat-bubble-text: #111b21;
+  --chat-bubble-out: #f6e8ee;
+  --chat-bubble-text: #2a1720;
   /* Text tokens clear WCAG AA (4.5:1) on every surface they land on: the list rows (resting, hover,
      active) and both bubbles. theme-contrast.test.ts checks each pair. */
-  --chat-meta: #54656f;
-  --chat-meta-out: #54656f;
+  --chat-meta: #6e5560;
+  --chat-meta-out: #6e5560;
   --chat-pill: #ffffff;
-  --chat-pill-active-bg: #d9fdd3;
-  --chat-pill-active-text: #017561;
-  --chat-accent: #00a884;
-  --chat-accent-text: #017561;
-  --chat-accent-hover: #008f6f;
-  --chat-quote-accent: #06cf9c;
+  --chat-pill-active-bg: #f6e8ee;
+  --chat-pill-active-text: #8e1b54;
+  --chat-accent: #8e1b54;
+  --chat-accent-text: #8e1b54;
+  --chat-accent-hover: #6a1240;
+  --chat-quote-accent: #b0467a;
   --chat-link: #0271a6;
-  --chat-link-out: #026c9e;
+  --chat-link-out: #01608d;
   /* The WhatsApp read blue is 2.13:1 on the outgoing bubble; this one clears 3:1 for the icon there. Read
      and delivered also differ in aria-label and title, never by colour alone. */
   --chat-tick-read: #1f8fc4;
-  --chat-icon: #54656f;
+  --chat-icon: #6e5560;
   --chat-shadow-bubble: 0 1px 0.5px rgba(11, 20, 26, 0.13);
   /* A group sender's name on the incoming bubble (ChatThread picks one per sender): each hue clears 4.5:1 there, so
      the dark set below lightens every one of them. */
@@ -48,26 +48,29 @@
 }
 
 [data-theme='dark'] .chats-page {
-  --chat-panel: #111b21;
-  --chat-panel-header: #202c33;
-  --chat-hover: #202c33;
-  --chat-active: #2a3942;
-  --chat-divider: #222d34;
-  --chat-wallpaper: #0b141a;
+  --chat-panel: #1e1a17;
+  --chat-panel-header: #2a2522;
+  --chat-hover: #2a2522;
+  --chat-active: #352e2b;
+  --chat-divider: #383230;
+  --chat-wallpaper: #120f0d;
   --chat-wallpaper-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='rgba%28255,255,255,0.045%29' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E %3Cpath d='M22 30h40a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H38l-12 10v-10h-4a8 8 0 0 1-8-8V38a8 8 0 0 1 8-8z'/%3E %3Cpath d='M150 40c0-7 9-11 14-5 5-6 14-2 14 5 0 9-14 17-14 17s-14-8-14-17z'/%3E %3Cpath d='M205 120l5 11 12 2-9 8 2 12-10-6-10 6 2-12-9-8 12-2z'/%3E %3Crect x='30' y='150' width='40' height='30' rx='6'/%3E%3Ccircle cx='50' cy='165' r='8'/%3E%3Cpath d='M40 150l4-6h12l4 6'/%3E %3Cpath d='M120 130l46-18-18 46-8-20z'/%3E%3Cpath d='M140 138l8-8'/%3E %3Ccircle cx='120' cy='210' r='12'/%3E%3Cpath d='M114 214c2 3 10 3 12 0'/%3E%3Cpath d='M115 206h.1M125 206h.1'/%3E %3Cpath d='M190 200h30M190 210h20M184 192h42v28h-42z'/%3E %3Cpath d='M90 70l6 6 12-12'/%3E%3Ccircle cx='99' cy='70' r='14'/%3E %3Cpath d='M200 70a10 10 0 1 1-1-8'/%3E%3Cpath d='M60 110h.1M70 110h.1M80 110h.1'/%3E %3C/svg%3E");
-  --chat-bubble-in: #202c33;
-  --chat-bubble-out: #005c4b;
-  --chat-bubble-text: #e9edef;
-  --chat-meta: #9aa8b0;
-  --chat-meta-out: #c2d6cf;
-  --chat-accent-text: #1fbf95;
-  --chat-pill: #202c33;
-  --chat-pill-active-bg: #0a332c;
-  --chat-pill-active-text: #1fbf95;
+  --chat-bubble-in: #2a2522;
+  --chat-bubble-out: #492537;
+  --chat-bubble-text: #f3f1f1;
+  --chat-meta: #a49c9a;
+  --chat-meta-out: #d9c2cc;
+  --chat-accent: #d5558c;
+  --chat-accent-hover: #e06b9d;
+  --chat-quote-accent: #d5558c;
+  --chat-accent-text: #e883b0;
+  --chat-pill: #2a2522;
+  --chat-pill-active-bg: #3a1b2a;
+  --chat-pill-active-text: #e883b0;
   --chat-link: #53bdeb;
   --chat-link-out: #9edaf5;
   --chat-tick-read: #53bdeb;
-  --chat-icon: #aebac1;
+  --chat-icon: #cfc8c6;
   --chat-shadow-bubble: 0 1px 0.5px rgba(11, 20, 26, 0.4);
   --chat-sender-1: #dc7093;
   --chat-sender-2: #987eff;
@@ -83,26 +86,29 @@
    never matches on a dark OS. :not([data-theme='light']) keeps an explicit light choice in control. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .chats-page {
-    --chat-panel: #111b21;
-    --chat-panel-header: #202c33;
-    --chat-hover: #202c33;
-    --chat-active: #2a3942;
-    --chat-divider: #222d34;
-    --chat-wallpaper: #0b141a;
+    --chat-panel: #1e1a17;
+    --chat-panel-header: #2a2522;
+    --chat-hover: #2a2522;
+    --chat-active: #352e2b;
+    --chat-divider: #383230;
+    --chat-wallpaper: #120f0d;
     --chat-wallpaper-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='rgba%28255,255,255,0.045%29' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E %3Cpath d='M22 30h40a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H38l-12 10v-10h-4a8 8 0 0 1-8-8V38a8 8 0 0 1 8-8z'/%3E %3Cpath d='M150 40c0-7 9-11 14-5 5-6 14-2 14 5 0 9-14 17-14 17s-14-8-14-17z'/%3E %3Cpath d='M205 120l5 11 12 2-9 8 2 12-10-6-10 6 2-12-9-8 12-2z'/%3E %3Crect x='30' y='150' width='40' height='30' rx='6'/%3E%3Ccircle cx='50' cy='165' r='8'/%3E%3Cpath d='M40 150l4-6h12l4 6'/%3E %3Cpath d='M120 130l46-18-18 46-8-20z'/%3E%3Cpath d='M140 138l8-8'/%3E %3Ccircle cx='120' cy='210' r='12'/%3E%3Cpath d='M114 214c2 3 10 3 12 0'/%3E%3Cpath d='M115 206h.1M125 206h.1'/%3E %3Cpath d='M190 200h30M190 210h20M184 192h42v28h-42z'/%3E %3Cpath d='M90 70l6 6 12-12'/%3E%3Ccircle cx='99' cy='70' r='14'/%3E %3Cpath d='M200 70a10 10 0 1 1-1-8'/%3E%3Cpath d='M60 110h.1M70 110h.1M80 110h.1'/%3E %3C/svg%3E");
-    --chat-bubble-in: #202c33;
-    --chat-bubble-out: #005c4b;
-    --chat-bubble-text: #e9edef;
-    --chat-meta: #9aa8b0;
-    --chat-meta-out: #c2d6cf;
-    --chat-accent-text: #1fbf95;
-    --chat-pill: #202c33;
-    --chat-pill-active-bg: #0a332c;
-    --chat-pill-active-text: #1fbf95;
+    --chat-bubble-in: #2a2522;
+    --chat-bubble-out: #492537;
+    --chat-bubble-text: #f3f1f1;
+    --chat-meta: #a49c9a;
+    --chat-meta-out: #d9c2cc;
+    --chat-accent: #d5558c;
+    --chat-accent-hover: #e06b9d;
+    --chat-quote-accent: #d5558c;
+    --chat-accent-text: #e883b0;
+    --chat-pill: #2a2522;
+    --chat-pill-active-bg: #3a1b2a;
+    --chat-pill-active-text: #e883b0;
     --chat-link: #53bdeb;
     --chat-link-out: #9edaf5;
     --chat-tick-read: #53bdeb;
-    --chat-icon: #aebac1;
+    --chat-icon: #cfc8c6;
     --chat-shadow-bubble: 0 1px 0.5px rgba(11, 20, 26, 0.4);
     --chat-sender-1: #dc7093;
     --chat-sender-2: #987eff;
@@ -829,7 +835,7 @@
 
 .chats-page .action-avatar {
   background: var(--chat-accent);
-  color: #0f172a;
+  color: var(--primary-foreground);
 }
 
 .chats-page .chat-item-info {
@@ -931,7 +937,7 @@
   padding-inline: 6px;
   background: var(--chat-accent);
   /* White is 3.03:1 on the accent green; the slate text is 5.89:1. */
-  color: #0f172a;
+  color: var(--primary-foreground);
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1;
@@ -1244,9 +1250,9 @@
   width: 52px;
   height: 52px;
   border-radius: 14px;
-  background: linear-gradient(135deg, #5fd17b, var(--chat-accent));
-  /* Dark on both ends of the green: white was 1.93:1 on the light one. */
-  color: #0f172a;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--chat-accent) 70%, #ffffff), var(--chat-accent));
+  /* The foreground of the brand fill on both ends of the gradient. */
+  color: var(--primary-foreground);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1607,7 +1613,7 @@
 .chats-page .select-check.checked {
   background: var(--chat-accent);
   border-color: var(--chat-accent);
-  color: #0f172a;
+  color: var(--primary-foreground);
 }
 
 .chats-page .new-group-fields {
@@ -1699,7 +1705,7 @@
   background: var(--chat-accent);
   border: none;
   border-radius: 999px;
-  color: #0f172a;
+  color: var(--primary-foreground);
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
@@ -3343,7 +3349,7 @@
   background: var(--chat-accent);
   border: none;
   border-radius: 50%;
-  color: #0f172a;
+  color: var(--primary-foreground);
   cursor: pointer;
   flex-shrink: 0;
   transition:
@@ -3621,7 +3627,7 @@
 
 .chats-page .status-compose-modal .compose-type-toggle button.active {
   background: var(--primary);
-  color: #0f172a;
+  color: var(--primary-foreground);
 }
 
 .chats-page .status-compose-modal .compose-field {
@@ -3663,7 +3669,7 @@
   background-color: var(--bg-white);
   box-shadow:
     0 0 0 1px var(--focus-ring),
-    0 0 0 3px rgba(34, 197, 94, 0.1);
+    0 0 0 3px var(--focus-glow);
 }
 
 .chats-page .status-compose-modal textarea {
@@ -3697,7 +3703,7 @@
   border-color: var(--focus-ring);
   box-shadow:
     0 0 0 1px var(--focus-ring),
-    0 0 0 3px rgba(34, 197, 94, 0.1);
+    0 0 0 3px var(--focus-glow);
 }
 
 .chats-page .status-compose-modal input[type='file'] {

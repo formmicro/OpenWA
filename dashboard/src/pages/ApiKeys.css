@@ -1,4 +1,6 @@
 .api-keys-page {
+  /* The tint of a hovered row. The pinned actions cell paints it over white, so both read one value. */
+  --row-hover-tint: color-mix(in srgb, var(--primary) 5%, transparent);
   padding: 2rem;
   width: 100%;
   box-sizing: border-box;
@@ -35,7 +37,7 @@
 .api-keys-page .keys-table thead tr.table-row.header th {
   background: var(--bg-light);
   font-size: 0.7rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -55,7 +57,7 @@
 }
 
 .api-keys-page .keys-table tbody tr.table-row:hover {
-  background: rgba(37, 211, 102, 0.05);
+  background: var(--row-hover-tint);
 }
 
 .api-keys-page .keys-table tbody tr.table-row:nth-child(even) {
@@ -63,7 +65,7 @@
 }
 
 .api-keys-page .keys-table tbody tr.table-row:nth-child(even):hover {
-  background: rgba(37, 211, 102, 0.05);
+  background: var(--row-hover-tint);
 }
 
 /* The table needs more window than a laptop has (every cell keeps its text on one line), and its row actions are the
@@ -94,7 +96,7 @@
   }
 
   .api-keys-page .keys-table tbody tr.table-row:hover td:last-child {
-    background: linear-gradient(rgba(37, 211, 102, 0.05), rgba(37, 211, 102, 0.05)), var(--bg-white);
+    background: linear-gradient(var(--row-hover-tint), var(--row-hover-tint)), var(--bg-white);
   }
 }
 
@@ -146,7 +148,7 @@
 }
 
 .api-keys-page .permission-badge:first-child:last-child {
-  background: rgba(37, 211, 102, 0.1);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
   color: var(--primary-text);
 }
 
@@ -239,8 +241,8 @@
 }
 
 .api-keys-page .session-scope-option:has(input:checked) {
-  border-color: rgba(37, 211, 102, 0.45);
-  background: rgba(37, 211, 102, 0.08);
+  border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
 }
 
 .api-keys-page .session-scope-meta {
@@ -325,7 +327,7 @@
 .api-keys-page .perm-item code {
   font-size: 0.8125rem;
   color: var(--primary-text);
-  background: rgba(37, 211, 102, 0.1);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
   width: fit-content;
@@ -413,7 +415,7 @@
   background: var(--bg-white);
   box-shadow:
     0 0 0 1px var(--focus-ring),
-    0 0 0 3px rgba(37, 211, 102, 0.1);
+    0 0 0 3px var(--focus-glow);
 }
 
 .api-keys-page .modal-body > select,
@@ -510,8 +512,8 @@
 }
 
 .api-keys-page .status-badge.active {
-  background: rgba(37, 211, 102, 0.1);
-  color: var(--primary-text);
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+  color: var(--success-text);
 }
 
 .api-keys-page .status-badge.inactive {

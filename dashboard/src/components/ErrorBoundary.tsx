@@ -64,7 +64,7 @@ export class ErrorBoundary extends Component<Props, State> {
               gap: '0.5rem',
               padding: '0.75rem 1.5rem',
               backgroundColor: 'var(--primary)',
-              color: '#0f172a',
+              color: 'var(--primary-foreground)',
               border: 'none',
               borderRadius: '0.5rem',
               cursor: 'pointer',

@@ -5,10 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import ts from 'typescript';
 
-// The brand green (#25d366) and the amber warning fill are light colours: white on them is 1.98:1 and 2.15:1,
-// far under the 4.5:1 AA needs, and the green as text on white is the same 1.98:1. Text and icons on those fills are
-// dark (#0f172a, 9.0:1 on the green, as .btn-primary has it), and the brand green as text is --primary-text. The chat
-// page's accent (#00a884, 3.03:1 against white either way) follows the same rule, with --chat-accent-text as its text.
+// The amber warning fill is a light colour: white on it is 2.15:1, under the 4.5:1 AA needs, so text and icons on it
+// are dark (#0f172a). The brand fill is its own case, whatever the brand: text on it is --primary-foreground
+// (primary-foreground.test.ts), and the brand as text is --primary-text (--chat-accent-text on the chat page).
 
 const SRC = dirname(fileURLToPath(import.meta.url));
 
@@ -39,8 +38,7 @@ function rules(): Rule[] {
 
 const WHITE = /^(?:#fff|#ffffff|white)$/i;
 // Solid fills only: a translucent tint (rgba, color-mix) is a different pair and is checked by its own ratio.
-const LIGHT_FILL =
-  /^(?:var\(--(?:primary|chat-accent)(?:-hover)?(?:,[^)]*)?\)|var\(--warning(?:,[^)]*)?\)|#25d366|#1da851|#16a34a|#f59e0b|#d97706|#00a884|#008f6f)$/i;
+const LIGHT_FILL = /^(?:var\(--warning(?:,[^)]*)?\)|#f59e0b|#d97706)$/i;
 
 // A gradient is a light fill when one of its stops is: `linear-gradient(135deg, #5fd17b, var(--chat-accent))`.
 function fillStops(r: Rule): string[] {
@@ -102,11 +100,11 @@ test('no inline style sets white text on the brand green or amber fill', () => {
 
 test('the inline scan sees white on a light fill and leaves dark text alone', () => {
   assert.deepEqual(
-    inlineWhiteOnFill(`const a = <b style={{ backgroundColor: 'var(--primary)', color: 'white' }} />;`),
+    inlineWhiteOnFill(`const a = <b style={{ backgroundColor: 'var(--warning)', color: 'white' }} />;`),
     [1],
   );
   assert.deepEqual(inlineWhiteOnFill(`const a = { background: '#f59e0b', color: '#FFF' };`), [1]);
-  assert.deepEqual(inlineWhiteOnFill(`const a = { backgroundColor: 'var(--primary)', color: '#0f172a' };`), []);
+  assert.deepEqual(inlineWhiteOnFill(`const a = { backgroundColor: 'var(--warning)', color: '#0f172a' };`), []);
   assert.deepEqual(inlineWhiteOnFill(`const a = { backgroundColor: 'var(--error)', color: 'white' };`), []);
 });
 
