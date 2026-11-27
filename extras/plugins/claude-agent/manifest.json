@@ -1,7 +1,7 @@
 {
   "id": "claude-agent",
   "name": "Agente Claude (resposta automática)",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "type": "extension",
   "description": "Lê as mensagens recebidas, responde automaticamente usando o Claude (Anthropic) com a sua chave e o seu agente, e envia o lead ao CRM no fim da conversa.",
   "author": "Bella Gestão",

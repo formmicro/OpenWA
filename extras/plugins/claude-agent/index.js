@@ -381,7 +381,10 @@ class ClaudeAgentPlugin {
       phone: items.map(i => i.phone).filter(Boolean).pop() || '',
     };
 
-    if (!(await this.isAllowed(sessionId, chatId, cfg))) return;
+    if (!(await this.isAllowed(sessionId, chatId, cfg))) {
+      this.ctx.logger.log('Número fora da lista "Responder apenas a estes números"; mensagem ignorada', { chatId });
+      return;
+    }
 
     const texts = items.filter(i => i.type === 'text' && i.text).map(i => i.text);
     const others = items.filter(i => i.type !== 'text');
@@ -390,7 +393,21 @@ class ClaudeAgentPlugin {
     const record = entries =>
       crm ? this.recordConversation(key, sessionId, chatId, entries, meta) : Promise.resolve();
 
-    if (await this.isPaused(key)) {
+    // O comando de reset vem antes da pausa: é ele que destrava uma conversa pausada.
+    if (cfg.resetCommand && texts.join('\n').trim() === cfg.resetCommand) {
+      await this.storage().delete(this.histKey(key));
+      await this.storage().delete(this.pauseKey(key));
+      await this.storage().delete(this.convKey(key));
+      await this.send(sessionId, chatId, key, 'Histórico da conversa apagado.');
+      return;
+    }
+
+    const pausedUntil = await this.pausedUntil(key);
+    if (pausedUntil) {
+      this.ctx.logger.log(
+        `Conversa em atendimento humano até ${new Date(pausedUntil).toISOString()}; mensagem não respondida (envie ${cfg.resetCommand || 'o comando de reset'} para retomar)`,
+        { chatId },
+      );
       if (customerLine) await record([{ de: 'cliente', texto: customerLine }]);
       return;
     }
@@ -407,14 +424,6 @@ class ClaudeAgentPlugin {
     }
 
     const joined = texts.join('\n');
-
-    if (cfg.resetCommand && joined.trim() === cfg.resetCommand) {
-      await this.storage().delete(this.histKey(key));
-      await this.storage().delete(this.pauseKey(key));
-      await this.storage().delete(this.convKey(key));
-      await this.send(sessionId, chatId, key, 'Histórico da conversa apagado.');
-      return;
-    }
 
     const normalized = normalize(joined);
     if (cfg.humanKeywords.some(k => normalized.includes(k))) {
@@ -790,8 +799,13 @@ class ClaudeAgentPlugin {
   }
 
   async isPaused(key) {
+    return Boolean(await this.pausedUntil(key));
+  }
+
+  /** Fim da pausa (timestamp) se a conversa está em atendimento humano; senão 0. */
+  async pausedUntil(key) {
     const pause = await this.storage().get(this.pauseKey(key));
-    return Boolean(pause && pause.until > Date.now());
+    return pause && pause.until > Date.now() ? pause.until : 0;
   }
 
   rememberEcho(key, text) {
