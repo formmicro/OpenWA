@@ -18,6 +18,7 @@ export function sessionTools(session: SessionService): AnyToolDescriptor[] {
   return [
     defineTool({
       name: 'SessionFindAll',
+      privacyPlatform: true,
       description:
         'List the WhatsApp sessions this API key may access (id, name, status). Use to discover available sessions before calling session-scoped tools. Supports limit/offset paging and an exact, case-sensitive name filter.',
       tier: 'read',
@@ -40,6 +41,7 @@ export function sessionTools(session: SessionService): AnyToolDescriptor[] {
     }),
     defineTool({
       name: 'SessionFindOne',
+      privacyPlatform: true,
       chatScope: 'agnostic',
       description: 'Get one session by its UUID, including connection status and phone number.',
       tier: 'read',
@@ -83,6 +85,7 @@ export function sessionTools(session: SessionService): AnyToolDescriptor[] {
     }),
     defineTool({
       name: 'SessionGetStats',
+      privacyPlatform: true,
       description: 'Aggregate session counts (total, active, ready, disconnected) the key is allowed to see.',
       tier: 'read',
       inputSchema: z.object({}),

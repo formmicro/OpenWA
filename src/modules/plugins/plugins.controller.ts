@@ -10,6 +10,7 @@ import {
   HttpCode,
   HttpStatus,
   HttpException,
+  ForbiddenException,
   UseInterceptors,
   UploadedFile,
 } from '@nestjs/common';
@@ -26,11 +27,17 @@ import {
   PluginCatalogEntryDto,
 } from './dto/plugin.dto';
 import type { CatalogPlugin } from './catalog';
-import { RequireRole, RequireUnscopedKey } from '../auth/decorators/auth.decorators';
+import { RequireRole, RequireUnscopedKey, PlatformRoute } from '../auth/decorators/auth.decorators';
 import { ApiKeyRole } from '../auth/entities/api-key.entity';
 import { AuditService } from '../audit/audit.service';
 import { AuditAction } from '../audit/entities/audit-log.entity';
 import { PluginUninstallIncompleteError } from '../../core/plugins/plugin-uninstaller';
+import {
+  isPluginAllowedInPrivacyMode,
+  isPrivacyModeEnabled,
+  PRIVACY_MODE_PLUGIN_DENIED,
+  PRIVACY_MODE_PLUGIN_INSTALL_DENIED,
+} from '../../common/security/privacy-mode';
 
 /** Max accepted upload size for a plugin package (compressed). */
 const MAX_PLUGIN_UPLOAD_BYTES = 5 * 1024 * 1024;
@@ -49,6 +56,7 @@ const UNINSTALLING_CONFLICT = 'The plugin is being uninstalled; nothing was chan
 // `updateSessions` is fenced too (it overwrites the ENTIRE active set, so a scoped key could delete
 // another tenant's activation by sending its own session or []), and `updateSessionConfig` is
 // already covered by the guard through its own :sessionId route param.
+@PlatformRoute()
 export class PluginsController {
   constructor(
     private readonly pluginsService: PluginsService,
@@ -62,6 +70,17 @@ export class PluginsController {
    */
   private record(action: AuditAction, pluginId: string, extra: Record<string, unknown> = {}, sessionId?: string): void {
     void this.audit.logInfo(action, { sessionId, metadata: { pluginId, ...extra } });
+  }
+
+  // Privacy mode: a plugin runs in the gateway and its hooks see every message. New code cannot be installed
+  // through the API, and only plugins in PRIVACY_PLUGIN_ALLOWLIST may be switched on or configured.
+  // Disabling and uninstalling stay open: they reduce what can read content.
+  private static assertInstallAllowed(): void {
+    if (isPrivacyModeEnabled()) throw new ForbiddenException(PRIVACY_MODE_PLUGIN_INSTALL_DENIED);
+  }
+
+  private static assertPluginAllowed(id: string): void {
+    if (!isPluginAllowedInPrivacyMode(id)) throw new ForbiddenException(PRIVACY_MODE_PLUGIN_DENIED);
   }
 
   /** Host of a download URL: enough to tell where code came from, without a credential or token in the query. */
@@ -107,6 +126,7 @@ export class PluginsController {
   @ApiResponse({ status: 409, description: 'Plugin already installed' })
   @ApiResponse({ status: 413, description: 'Package exceeds the 5 MB upload limit' })
   async install(@UploadedFile() file: { buffer?: Buffer }): Promise<PluginDto> {
+    PluginsController.assertInstallAllowed();
     const plugin = await this.pluginsService.installPackage(file);
     this.record(AuditAction.PLUGIN_INSTALLED, plugin.id, { version: plugin.version, source: 'upload' });
     return plugin;
@@ -123,6 +143,7 @@ export class PluginsController {
     description: 'Plugin already installed, or the plugin is still being restored after startup; retry shortly',
   })
   async installFromUrl(@Body() dto: InstallFromUrlDto): Promise<PluginDto> {
+    PluginsController.assertInstallAllowed();
     const plugin = await this.pluginsService.installFromUrl(dto.url);
     this.record(AuditAction.PLUGIN_INSTALLED, plugin.id, {
       version: plugin.version,
@@ -161,6 +182,7 @@ export class PluginsController {
   @ApiResponse({ status: 404, description: 'Plugin not found' })
   @ApiResponse({ status: 409, description: RESTORING_CONFLICT })
   async enable(@Param('id') id: string): Promise<{ success: boolean; message: string }> {
+    PluginsController.assertPluginAllowed(id);
     const result = await this.pluginsService.enable(id);
     if (result.success) this.record(AuditAction.PLUGIN_ENABLED, id);
     return result;
@@ -192,6 +214,7 @@ export class PluginsController {
     @Param('id') id: string,
     @Body() configDto: PluginConfigDto,
   ): Promise<{ success: boolean; message: string }> {
+    PluginsController.assertPluginAllowed(id);
     const result = await this.pluginsService.updateConfig(id, configDto.config);
     // The service answers a refused change with 200 and success false, so a row is written only for one applied.
     if (result.success)
@@ -233,6 +256,7 @@ export class PluginsController {
     @Param('sessionId') sessionId: string,
     @Body() configDto: PluginConfigDto,
   ): { success: boolean; message: string } {
+    PluginsController.assertPluginAllowed(id);
     const result = this.pluginsService.updateSessionConfig(id, sessionId, configDto.config);
     if (result.success) {
       this.record(AuditAction.PLUGIN_CONFIG_UPDATED, id, { fields: Object.keys(configDto.config ?? {}) }, sessionId);
@@ -255,6 +279,7 @@ export class PluginsController {
   @ApiResponse({ status: 409, description: UNINSTALLING_CONFLICT })
   @ApiResponse({ status: 500, description: 'The plugin registry could not be written; nothing was changed' })
   updateSessions(@Param('id') id: string, @Body() dto: PluginSessionsDto): PluginDto {
+    PluginsController.assertPluginAllowed(id);
     // This is a full-replacement PUT (setPluginSessions overwrites the entire activeSessions array),
     // so a scoped key must never reach it: sending [] or its own session would delete every other
     // tenant's activation. The @RequireUnscopedKey fence above enforces that before the handler runs.
@@ -276,6 +301,7 @@ export class PluginsController {
     description: 'Gateway shutting down; the previous version was kept',
   })
   async update(@Param('id') id: string, @Body() dto: InstallFromUrlDto): Promise<PluginDto> {
+    PluginsController.assertInstallAllowed();
     const plugin = await this.pluginsService.updateFromUrl(id, dto.url);
     this.record(AuditAction.PLUGIN_UPDATED, id, {
       version: plugin.version,

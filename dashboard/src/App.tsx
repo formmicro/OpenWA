@@ -57,7 +57,18 @@ function AppContent() {
   const [isAuthenticated, setIsAuthenticated] = useState(hadSavedSession);
   const [hydratingSession, setHydratingSession] = useState(!hadSavedSession);
   const authGenRef = useRef(0);
-  const { setRole, role, setEngineType, setScoped, scoped, setApiKeyId, apiKeyId, bumpSessionEpoch } = useRole();
+  const {
+    setRole,
+    role,
+    setEngineType,
+    setScoped,
+    scoped,
+    contentDenied,
+    setContentDenied,
+    setApiKeyId,
+    apiKeyId,
+    bumpSessionEpoch,
+  } = useRole();
   const actorRef = useRef({ apiKeyId, role, scoped });
   useEffect(() => {
     actorRef.current = { apiKeyId, role, scoped };
@@ -70,13 +81,14 @@ function AppContent() {
     setRole(null);
     setEngineType(null);
     setScoped(false);
+    setContentDenied?.(false);
     setApiKeyId?.(null);
     clearSessionMetadata();
     // Wipe the React Query cache too: it is keyed by resource, not actor, so without a full
     // clear a logout -> login in the same tab with a different key/scope shows the previous
     // actor's sessions/messages/apiKeys/audit rows.
     clearActorState(queryClient);
-  }, [setRole, setEngineType, setScoped, setApiKeyId]);
+  }, [setRole, setEngineType, setScoped, setContentDenied, setApiKeyId]);
 
   const handleLogin = useCallback(
     (session: LoginSessionResult) => {
@@ -92,12 +104,13 @@ function AppContent() {
       setRole(nextRole);
       setEngineType(session.engineType ?? null);
       setScoped(nextScoped);
+      setContentDenied?.(session.contentDenied === true);
       setApiKeyId?.(effectiveApiKeyId);
       setHydratingSession(false);
       setIsAuthenticated(true);
       broadcastAuthEvent({ type: 'login', apiKeyId: effectiveApiKeyId });
     },
-    [setRole, setEngineType, setScoped, setApiKeyId],
+    [setRole, setEngineType, setScoped, setContentDenied, setApiKeyId],
   );
 
   const handleLogout = useCallback(() => {
@@ -138,6 +151,7 @@ function AppContent() {
             actorRef.current = { apiKeyId: nextApiKeyId, role: decision.role, scoped: decision.scoped };
             setRole(decision.role);
             setScoped(decision.scoped);
+            setContentDenied?.(decision.contentDenied === true);
             if (decision.engineType) setEngineType(decision.engineType);
             if (decision.apiKeyId) setApiKeyId?.(decision.apiKeyId);
             else if (!getActiveApiKeyId()) setApiKeyId?.('session');
@@ -155,7 +169,7 @@ function AppContent() {
           setHydratingSession(false);
         });
     },
-    [setRole, setEngineType, setScoped, setApiKeyId, bumpSessionEpoch, clearLocalSession],
+    [setRole, setEngineType, setScoped, setContentDenied, setApiKeyId, bumpSessionEpoch, clearLocalSession],
   );
 
   // Hydrate and refresh the active browser session once at mount (covers both page reload and a
@@ -210,13 +224,13 @@ function AppContent() {
               <Route path="/" element={<Layout onLogout={handleLogout} userRole={role} />}>
                 <Route index element={<Dashboard />} />
                 <Route path="sessions" element={<Sessions />} />
-                <Route path="chats" element={<Chats />} />
-                <Route path="number-checker" element={<NumberChecker />} />
-                <Route path="webhooks" element={<Webhooks />} />
-                <Route path="templates" element={<Templates />} />
+                {!contentDenied && <Route path="chats" element={<Chats />} />}
+                {!contentDenied && <Route path="number-checker" element={<NumberChecker />} />}
+                {!contentDenied && <Route path="webhooks" element={<Webhooks />} />}
+                {!contentDenied && <Route path="templates" element={<Templates />} />}
                 {role === 'admin' && !scoped && <Route path="api-keys" element={<ApiKeys />} />}
                 {role === 'admin' && <Route path="logs" element={<Logs />} />}
-                <Route path="message-tester" element={<MessageTester />} />
+                {!contentDenied && <Route path="message-tester" element={<MessageTester />} />}
                 {role === 'admin' && !scoped && <Route path="infrastructure" element={<Infrastructure />} />}
                 {role === 'admin' && !scoped && <Route path="plugins" element={<Plugins />} />}
                 <Route path="*" element={<Navigate to="/" replace />} />

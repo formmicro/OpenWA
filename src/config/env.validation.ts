@@ -171,6 +171,10 @@ export function validateEnv(config: EnvConfig): EnvConfig {
   if (rawEnum('MESSAGE_INLINE_MEDIA') === 'archive' && config.CHAT_MEDIA_ARCHIVE_ENABLED !== 'true') {
     errors.push('MESSAGE_INLINE_MEDIA=archive needs CHAT_MEDIA_ARCHIVE_ENABLED=true');
   }
+  // The archive writes chat media to disk/S3, which STORE_MESSAGE_CONTENT=false promises not to keep.
+  if (config.STORE_MESSAGE_CONTENT === 'false' && config.CHAT_MEDIA_ARCHIVE_ENABLED === 'true') {
+    errors.push('STORE_MESSAGE_CONTENT=false cannot be combined with CHAT_MEDIA_ARCHIVE_ENABLED=true');
+  }
   // The S3 key root. A prefix that is absolute, traverses, or is only slashes would put this
   // deployment's objects (and its orphan sweeps' deletes) at the bucket root or outside its own root;
   // one with an empty or '.' segment builds keys an S3-compatible store refuses on every write.
@@ -522,6 +526,7 @@ export function validateEnv(config: EnvConfig): EnvConfig {
     'STORAGE_IMPORT_MAX_ENTRIES',
     'STORAGE_IMPORT_MAX_TOTAL_BYTES',
     'BAILEYS_MESSAGE_STORE_LIMIT',
+    'BAILEYS_MESSAGE_STORE_TTL_HOURS',
     // Each read fell back to its default on 0 or garbage, or passed a negative or fractional value on
     // (SEARCH_LIMIT_MAX reached plugin search providers as-is).
     'SEARCH_LIMIT_MAX',
@@ -708,6 +713,11 @@ export function validateEnv(config: EnvConfig): EnvConfig {
     'RESOLVE_LID_TO_PHONE',
     'SIMULATE_TYPING',
     'SEARCH_ENABLED',
+    // Read with `=== 'true'`: a typo silently leaves privacy mode OFF, so the platform keeps reading
+    // every conversation while the operator believes it cannot. The failure this check exists for.
+    'PRIVACY_MODE',
+    // Read with !== 'false': a typo keeps content storage ON, the safe-for-history default.
+    'STORE_MESSAGE_CONTENT',
     'SEARCH_CONTAINS_ENABLED',
     // Read at boot by the throttler factory (app.module.ts) and CacheService with `=== 'true'`: a
     // typo like `ture` silently downgrades rate-limit storage + cache to per-process in-memory.

@@ -8,7 +8,13 @@ import { ChatScopeService } from '../chat-scope.service';
 import { ApiKey, ApiKeyRole } from '../entities/api-key.entity';
 import { AuditService } from '../../audit/audit.service';
 import { AuditAction } from '../../audit/entities/audit-log.entity';
-import { CHAT_QUOTED_ALLOWED_KEY, CHAT_SCOPED_KEY, REQUIRED_ROLE_KEY } from '../decorators/auth.decorators';
+import {
+  CHAT_QUOTED_ALLOWED_KEY,
+  CHAT_SCOPED_KEY,
+  PRIVACY_ROUTE_KEY,
+  REQUIRED_ROLE_KEY,
+} from '../decorators/auth.decorators';
+import { PRIVACY_MODE_CONTENT_DENIED } from '../../../common/security/privacy-mode';
 
 function createMockApiKey(overrides: Partial<ApiKey> = {}): ApiKey {
   return {
@@ -1067,5 +1073,64 @@ describe('ApiKeyGuard', () => {
       await expect(cookieGuard.canActivate(ctx)).rejects.toThrow(UnauthorizedException);
       expect(browserSessionService.validateSessionToken).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('ApiKeyGuard privacy mode (PRIVACY_MODE=true)', () => {
+  let authService: jest.Mocked<Partial<AuthService>>;
+  let metadata: Record<string, unknown>;
+  let guard: ApiKeyGuard;
+  const original = process.env.PRIVACY_MODE;
+
+  beforeEach(() => {
+    process.env.PRIVACY_MODE = 'true';
+    authService = { validateApiKey: jest.fn(), hasPermission: jest.fn().mockReturnValue(true) };
+    metadata = {};
+    const reflector = { getAllAndOverride: jest.fn((key: string) => metadata[key]) } as unknown as Reflector;
+    guard = new ApiKeyGuard(
+      authService as AuthService,
+      reflector,
+      { get: jest.fn().mockReturnValue([]) } as unknown as ConfigService,
+      { logWarn: jest.fn().mockResolvedValue(null) } as unknown as AuditService,
+      new ChatScopeService(),
+    );
+  });
+
+  afterEach(() => {
+    if (original === undefined) delete process.env.PRIVACY_MODE;
+    else process.env.PRIVACY_MODE = original;
+  });
+
+  const adminKey = () => createMockApiKey({ role: ApiKeyRole.ADMIN, allowedSessions: null });
+  const run = () => guard.canActivate(createMockContext({ 'x-api-key': 'k' }, { sessionId: 's1' }));
+
+  it('refuses an unscoped admin on a content route', async () => {
+    (authService.validateApiKey as jest.Mock).mockResolvedValue(adminKey());
+    metadata[PRIVACY_ROUTE_KEY] = 'content';
+    await expect(run()).rejects.toThrow(ForbiddenException);
+  });
+
+  it('refuses an unscoped admin on an unclassified route (default deny)', async () => {
+    (authService.validateApiKey as jest.Mock).mockResolvedValue(adminKey());
+    await expect(run()).rejects.toThrow(PRIVACY_MODE_CONTENT_DENIED);
+  });
+
+  it('admits an unscoped admin on a platform route', async () => {
+    (authService.validateApiKey as jest.Mock).mockResolvedValue(adminKey());
+    metadata[PRIVACY_ROUTE_KEY] = 'platform';
+    await expect(run()).resolves.toBe(true);
+  });
+
+  it('admits a session-scoped key on a content route', async () => {
+    (authService.validateApiKey as jest.Mock).mockResolvedValue(createMockApiKey({ allowedSessions: ['s1'] }));
+    metadata[PRIVACY_ROUTE_KEY] = 'content';
+    await expect(run()).resolves.toBe(true);
+  });
+
+  it('changes nothing when the flag is off', async () => {
+    process.env.PRIVACY_MODE = 'false';
+    (authService.validateApiKey as jest.Mock).mockResolvedValue(adminKey());
+    metadata[PRIVACY_ROUTE_KEY] = 'content';
+    await expect(run()).resolves.toBe(true);
   });
 });

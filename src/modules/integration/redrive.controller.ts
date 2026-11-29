@@ -1,6 +1,6 @@
 import { ConflictException, Controller, NotFoundException, Param, Post } from '@nestjs/common';
 import { ApiTags, ApiResponse } from '@nestjs/swagger';
-import { CurrentApiKey, RequireRole } from '../auth/decorators/auth.decorators';
+import { CurrentApiKey, RequireRole, ContentRoute } from '../auth/decorators/auth.decorators';
 import { type ApiKey, ApiKeyRole } from '../auth/entities/api-key.entity';
 import { AuditAction } from '../audit/entities/audit-log.entity';
 import { AuditService } from '../audit/audit.service';
@@ -15,6 +15,7 @@ import { RedriveResultDto } from './dto/instance.dto';
 @ApiTags('integration')
 @Controller('integration/instances')
 @RequireRole(ApiKeyRole.ADMIN)
+@ContentRoute()
 export class RedriveController {
   constructor(
     private readonly redrive: RedriveService,

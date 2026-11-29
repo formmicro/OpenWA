@@ -5,7 +5,7 @@ import { ChatSummaryDto } from '../session/dto/chat-summary.dto';
 import { LabelService } from './label.service';
 import { AddLabelDto } from './dto/add-label.dto';
 import { UpsertLabelDto } from './dto/upsert-label.dto';
-import { ChatScoped, CurrentApiKey, RequireRole } from '../auth/decorators/auth.decorators';
+import { ChatScoped, CurrentApiKey, RequireRole, ContentRoute } from '../auth/decorators/auth.decorators';
 import { type ApiKey, ApiKeyRole } from '../auth/entities/api-key.entity';
 import { ChatScopeService } from '../auth/chat-scope.service';
 import {
@@ -16,6 +16,7 @@ import {
 
 @ApiTags('labels')
 @Controller('sessions/:sessionId/labels')
+@ContentRoute()
 export class LabelController {
   constructor(
     private readonly labelService: LabelService,

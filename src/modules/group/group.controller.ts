@@ -26,7 +26,7 @@ import {
   MembershipRequestActionDto,
   SetGroupPictureDto,
 } from './dto/group.dto';
-import { ChatScoped, RequireRole } from '../auth/decorators/auth.decorators';
+import { ChatScoped, RequireRole, ContentRoute } from '../auth/decorators/auth.decorators';
 import { ApiKeyRole } from '../auth/entities/api-key.entity';
 import {
   GroupAckResponseDto,
@@ -147,6 +147,7 @@ function assertActionBodyRead(req: Request): void {
 // group sub-resource routes (:groupId/...) under the same mount.
 @ApiTags('groups')
 @Controller('sessions/:sessionId/groups')
+@ContentRoute()
 export class GroupController {
   constructor(private readonly groupService: GroupService) {}
 

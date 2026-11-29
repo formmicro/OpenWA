@@ -3,7 +3,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody } from '@nestjs/s
 import { ProfileAckResponseDto } from './dto/profile-response.dto';
 import { ProfileService } from './profile.service';
 import { SetProfileNameDto, SetProfileStatusDto, SetProfilePictureDto } from './dto/profile.dto';
-import { RequireRole } from '../auth/decorators/auth.decorators';
+import { RequireRole, ContentRoute } from '../auth/decorators/auth.decorators';
 import { ApiKeyRole } from '../auth/entities/api-key.entity';
 import {
   ENGINE_NOT_READY_409,
@@ -13,6 +13,7 @@ import {
 
 @ApiTags('profile')
 @Controller('sessions/:sessionId/profile')
+@ContentRoute()
 export class ProfileController {
   constructor(private readonly profileService: ProfileService) {}
 

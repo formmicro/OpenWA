@@ -14,6 +14,9 @@ export interface RoleContextType {
   /** Whether the key is restricted to selected sessions, so the cross-session routes refuse it. */
   scoped: boolean;
   setScoped: (scoped: boolean) => void;
+  /** Privacy mode refuses this key every conversation route (it has no session restriction). */
+  contentDenied?: boolean;
+  setContentDenied?: (contentDenied: boolean) => void;
   /** Non-secret UUID of the API key backing the active browser session; null when signed out. */
   apiKeyId?: string | null;
   setApiKeyId?: (apiKeyId: string | null) => void;

@@ -76,6 +76,30 @@ export const ChatScoped = (kind: ChatScopeKind) => SetMetadata(CHAT_SCOPED_KEY, 
  */
 export const ChatQuotedAllowed = () => SetMetadata(CHAT_QUOTED_ALLOWED_KEY, true);
 
+export const PRIVACY_ROUTE_KEY = 'privacyRoute';
+
+/** Which side of the privacy-mode line a handler sits on. See {@link PlatformRoute}. */
+export type PrivacyRouteKind = 'platform' | 'content';
+
+/**
+ * Mark a handler (or controller) as PLATFORM: administration that reveals no conversation (session
+ * lifecycle, QR, API keys, infrastructure, plugins, settings, counts, audit). With PRIVACY_MODE=true a
+ * key with no session restriction reaches ONLY handlers carrying this mark — DEFAULT DENY, so a route
+ * added later stays closed to the platform until someone decides otherwise. A handler-level mark
+ * overrides the controller's.
+ * @example @PlatformRoute() @Post(':sessionId/start')
+ */
+export const PlatformRoute = () => SetMetadata(PRIVACY_ROUTE_KEY, 'platform' satisfies PrivacyRouteKind);
+
+/**
+ * Mark a handler (or controller) as CONTENT: it reveals a conversation, or decides where one is sent.
+ * In privacy mode only a key restricted to specific sessions reaches it. The guard already refuses an
+ * unmarked handler; the mark records the decision so the structural spec can require that every route
+ * has one, and lets a controller-level @PlatformRoute be overridden per handler.
+ * @example @ContentRoute() @Controller('sessions/:sessionId/messages')
+ */
+export const ContentRoute = () => SetMetadata(PRIVACY_ROUTE_KEY, 'content' satisfies PrivacyRouteKind);
+
 /**
  * Mark a route as requiring API-key header authentication (never browser session cookies).
  */

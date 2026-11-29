@@ -55,6 +55,8 @@ import {
   RequireRole,
   RequireUnscopedKey,
   SessionScoped,
+  PlatformRoute,
+  ContentRoute,
 } from '../auth/decorators/auth.decorators';
 import { ChatScopeService } from '../auth/chat-scope.service';
 import { ApiKey, ApiKeyRole } from '../auth/entities/api-key.entity';
@@ -74,6 +76,7 @@ const SESSION_ID_400 = `The session id has characters other than letters, digits
 // The `:sessionId` route param here is a WhatsApp session id, so the ApiKeyGuard enforces a key's
 // allowedSessions scope against it (other controllers' `:id` is an unrelated resource id).
 @SessionScoped()
+@PlatformRoute()
 export class SessionController {
   constructor(
     private readonly sessionService: SessionService,
@@ -603,6 +606,7 @@ export class SessionController {
 
   // Shares a Path Item with GroupController's POST on the same route — one parameter name for the
   // one positional segment, or the contract splits it into two entries.
+  @ContentRoute()
   @ChatScoped('filtered')
   @Get(':sessionId/groups')
   @ApiOperation({ summary: 'Get all groups for a session' })
@@ -642,6 +646,7 @@ export class SessionController {
     return paginate(visible, limit ? parseInt(limit, 10) : undefined, offset ? parseInt(offset, 10) : undefined);
   }
 
+  @ContentRoute()
   @ChatScoped('filtered')
   @Get(':sessionId/chats')
   @ApiOperation({ summary: 'Get active chats for a session' })
@@ -678,6 +683,7 @@ export class SessionController {
     return paginate(visible, limit ? parseInt(limit, 10) : undefined, skip);
   }
 
+  @ContentRoute()
   @ChatScoped('fenced')
   @Post(':sessionId/chats/read')
   @RequireRole(ApiKeyRole.OPERATOR)
@@ -711,6 +717,7 @@ export class SessionController {
     return { success };
   }
 
+  @ContentRoute()
   @ChatScoped('fenced')
   @Post(':sessionId/presence/subscribe')
   @RequireRole(ApiKeyRole.OPERATOR)
@@ -746,6 +753,7 @@ export class SessionController {
     return { success: true };
   }
 
+  @ContentRoute()
   @Put(':sessionId/presence')
   @RequireRole(ApiKeyRole.OPERATOR)
   @ApiOperation({
@@ -789,6 +797,7 @@ export class SessionController {
     return { success: true };
   }
 
+  @ContentRoute()
   @ChatScoped('fenced')
   @Get(':sessionId/presence/:chatId')
   @RequireRole(ApiKeyRole.VIEWER)
@@ -825,6 +834,7 @@ export class SessionController {
     res.json(body);
   }
 
+  @ContentRoute()
   @ChatScoped('fenced')
   @Post(':sessionId/chats/unread')
   @RequireRole(ApiKeyRole.OPERATOR)
@@ -857,6 +867,7 @@ export class SessionController {
     return { success };
   }
 
+  @ContentRoute()
   @ChatScoped('fenced')
   @Delete(':sessionId/chats/:chatId/messages')
   @RequireRole(ApiKeyRole.OPERATOR)
@@ -894,6 +905,7 @@ export class SessionController {
     return { success };
   }
 
+  @ContentRoute()
   @ChatScoped('fenced')
   @Post(':sessionId/chats/archive')
   @RequireRole(ApiKeyRole.OPERATOR)
@@ -926,6 +938,7 @@ export class SessionController {
     return { success };
   }
 
+  @ContentRoute()
   @ChatScoped('fenced')
   @Post(':sessionId/chats/mute')
   @RequireRole(ApiKeyRole.OPERATOR)
@@ -963,6 +976,7 @@ export class SessionController {
     return { success: true };
   }
 
+  @ContentRoute()
   @ChatScoped('fenced')
   @Post(':sessionId/chats/pin')
   @RequireRole(ApiKeyRole.OPERATOR)
@@ -998,6 +1012,7 @@ export class SessionController {
     return { success };
   }
 
+  @ContentRoute()
   @ChatScoped('fenced')
   @Post(':sessionId/chats/delete')
   @RequireRole(ApiKeyRole.OPERATOR)
@@ -1034,6 +1049,7 @@ export class SessionController {
     return { success };
   }
 
+  @ContentRoute()
   @ChatScoped('fenced')
   @Post(':sessionId/chats/typing')
   @RequireRole(ApiKeyRole.OPERATOR)

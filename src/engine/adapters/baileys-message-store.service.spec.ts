@@ -44,6 +44,7 @@ describe('BaileysMessageStoreService', () => {
   afterEach(async () => {
     await ds.destroy();
     delete process.env.BAILEYS_MESSAGE_STORE_LIMIT;
+    delete process.env.BAILEYS_MESSAGE_STORE_TTL_HOURS;
   });
 
   // Partial WAMessage fixture — cast through unknown so strict checks don't fire on the incomplete shape.
@@ -524,5 +525,31 @@ describe('BaileysMessageStoreService', () => {
 
     // Only the initial baseline check (and periodic amortized checks) should run under a 500-message cap.
     expect(findSpy.mock.calls.length).toBeLessThanOrEqual(2);
+  });
+
+  // Privacy plan, Phase 3: each row is a whole serialized message, so it is bounded in time as well as count.
+  it('evicts rows older than BAILEYS_MESSAGE_STORE_TTL_HOURS on the trim pass', async () => {
+    await seedSession('s1');
+    await repo.insert({
+      sessionId: 's1',
+      waMessageId: 'OLD',
+      serializedMessage: '{}',
+      createdAt: new Date(Date.now() - 3 * 3_600_000),
+    });
+    process.env.BAILEYS_MESSAGE_STORE_TTL_HOURS = '1';
+    await service.put('s1', msg('NEW'));
+    expect((await repo.find()).map(r => r.waMessageId)).toEqual(['NEW']);
+  });
+
+  it('keeps old rows while no TTL is set', async () => {
+    await seedSession('s1');
+    await repo.insert({
+      sessionId: 's1',
+      waMessageId: 'OLD',
+      serializedMessage: '{}',
+      createdAt: new Date(Date.now() - 3 * 3_600_000),
+    });
+    await service.put('s1', msg('NEW'));
+    expect((await repo.find()).map(r => r.waMessageId).sort()).toEqual(['NEW', 'OLD']);
   });
 });

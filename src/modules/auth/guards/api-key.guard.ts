@@ -29,8 +29,11 @@ import {
   CHAT_SCOPED_KEY,
   CHAT_QUOTED_ALLOWED_KEY,
   HEADER_AUTH_ONLY_KEY,
+  PRIVACY_ROUTE_KEY,
   ChatScopeKind,
+  PrivacyRouteKind,
 } from '../decorators/auth.decorators';
+import { isContentDenied, PRIVACY_MODE_CONTENT_DENIED } from '../../../common/security/privacy-mode';
 import { resolveClientIp } from '../../../common/utils/ip';
 import { presentedApiKey } from '../../../common/security/bearer-token';
 import { setRequestActor } from '../../../common/services/request-context';
@@ -182,6 +185,20 @@ export class ApiKeyGuard implements CanActivate {
     ]);
     if (requireUnscoped && (apiKey.allowedSessions?.length ?? 0) > 0) {
       throw new ForbiddenException('Session-scoped API keys are not permitted on this route');
+    }
+
+    // Privacy mode — DEFAULT DENY for platform keys. A key with no session restriction administers the
+    // deployment but must not read a conversation, so it reaches only handlers marked @PlatformRoute,
+    // whatever its role. Runs after the role check so a viewer still gets the usual "insufficient
+    // permissions" on admin routes; the denial is audited by the caller's catch block.
+    if (isContentDenied(apiKey)) {
+      const privacyRoute = this.reflector.getAllAndOverride<PrivacyRouteKind>(PRIVACY_ROUTE_KEY, [
+        context.getHandler(),
+        context.getClass(),
+      ]);
+      if (privacyRoute !== 'platform') {
+        throw new ForbiddenException(PRIVACY_MODE_CONTENT_DENIED);
+      }
     }
 
     // Attach API key to request for use in controllers

@@ -3,7 +3,7 @@ import { Controller, Get, Post, Put, Delete, Param, Body, HttpCode, HttpStatus }
 import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
 import { WebhookService } from './webhook.service';
 import { CreateWebhookDto, UpdateWebhookDto, WebhookResponseDto, WebhookTestResponseDto } from './dto';
-import { CurrentApiKey, RequireRole } from '../auth/decorators/auth.decorators';
+import { CurrentApiKey, RequireRole, ContentRoute } from '../auth/decorators/auth.decorators';
 import { ApiKey, ApiKeyRole } from '../auth/entities/api-key.entity';
 import { AuditService } from '../audit/audit.service';
 import { AuditAction } from '../audit/entities/audit-log.entity';
@@ -31,6 +31,7 @@ function describeWebhook(webhook: Webhook): Record<string, unknown> {
 
 @ApiTags('webhooks')
 @Controller('sessions/:sessionId/webhooks')
+@ContentRoute()
 export class WebhookController {
   constructor(
     private readonly webhookService: WebhookService,

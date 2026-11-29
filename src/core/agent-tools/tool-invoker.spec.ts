@@ -225,3 +225,42 @@ describe('invokeTool', () => {
     });
   });
 });
+
+describe('invokeTool privacy mode (PRIVACY_MODE=true)', () => {
+  const original = process.env.PRIVACY_MODE;
+  beforeEach(() => {
+    process.env.PRIVACY_MODE = 'true';
+  });
+  afterEach(() => {
+    if (original === undefined) delete process.env.PRIVACY_MODE;
+    else process.env.PRIVACY_MODE = original;
+  });
+
+  it('refuses an unscoped key on a tool not marked privacyPlatform', async () => {
+    const handler = jest.fn();
+    await expect(
+      invokeTool({ ...readTool, handler }, { n: 1 }, 'rawkey', auth() as unknown as AuthService),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it('runs a privacyPlatform tool for an unscoped key', async () => {
+    const out = await invokeTool(
+      { ...readTool, privacyPlatform: true },
+      { n: 2 },
+      'rawkey',
+      auth() as unknown as AuthService,
+    );
+    expect(out).toEqual({ got: 2 });
+  });
+
+  it('runs a content tool for a session-scoped key', async () => {
+    const out = await invokeTool(
+      readTool,
+      { n: 3 },
+      'rawkey',
+      auth({ allowedSessions: ['s1'] }) as unknown as AuthService,
+    );
+    expect(out).toEqual({ got: 3 });
+  });
+});

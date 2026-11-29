@@ -1,12 +1,26 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Req, HttpCode, HttpStatus } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Req,
+  HttpCode,
+  HttpStatus,
+  ForbiddenException,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { AuthService } from './auth.service';
 import { CreateApiKeyDto, UpdateApiKeyDto, ApiKeyResponseDto, ApiKeyCreatedResponseDto } from './dto';
-import { RequireRole, CurrentApiKey, RequireUnscopedKey } from './decorators/auth.decorators';
+import { RequireRole, CurrentApiKey, RequireUnscopedKey, PlatformRoute } from './decorators/auth.decorators';
 import { type ApiKey, ApiKeyRole } from './entities/api-key.entity';
 import { AuditService } from '../audit/audit.service';
 import { AuditAction } from './../audit/entities/audit-log.entity';
+import { normalizeScopeList } from './api-key-authorization';
+import { mayProvisionScopedKeys, PRIVACY_MODE_PROVISIONING_DENIED } from '../../common/security/privacy-mode';
 
 // A key stored before expiresAt was validated can hold an unparseable expiry, which SQLite reads back as
 // an Invalid Date. The gateway refuses such a key as expired, but JSON would serialize the expiry as null
@@ -20,6 +34,7 @@ function readableExpiry(expiresAt: Date | null): Date | null {
 // Key lifecycle routes have no session dimension, so a session-scoped ADMIN key could otherwise
 // escape its confinement here (mint an unrestricted key, or clear another key's allowedSessions).
 @RequireUnscopedKey()
+@PlatformRoute()
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
@@ -50,6 +65,23 @@ export class AuthController {
       allowedChats: key.allowedChats,
       expiresAt: readableExpiry(key.expiresAt),
     };
+  }
+
+  // Privacy mode: whoever creates a session-scoped key receives its secret, and a scoped key reads that
+  // session's conversations. So only the provisioner (PRIVACY_PROVISIONER_KEY_IDS) may give a key session
+  // access; an admin may still create platform keys, rename, re-expire, narrow to no sessions, revoke and delete.
+  // On update, a list within the key's current sessions is a narrowing and stays open: the admin never held
+  // that key's secret. Scoping a platform key (whose secret the admin may hold) is a grant.
+  private assertMayGrantSessions(
+    allowedSessions: string[] | undefined,
+    actor?: ApiKey,
+    current?: string[] | null,
+  ): void {
+    const next = allowedSessions === undefined ? null : normalizeScopeList(allowedSessions);
+    if (next === null) return;
+    const held = normalizeScopeList(current);
+    if (held !== null && next.every(sessionId => held.includes(sessionId))) return;
+    if (!mayProvisionScopedKeys(actor)) throw new ForbiddenException(PRIVACY_MODE_PROVISIONING_DENIED);
   }
 
   private toResponse(k: ApiKey): ApiKeyResponseDto {
@@ -83,6 +115,7 @@ export class AuthController {
     @Req() req: Request,
     @CurrentApiKey() actor?: ApiKey,
   ): Promise<ApiKeyCreatedResponseDto> {
+    this.assertMayGrantSessions(dto.allowedSessions, actor);
     const { apiKey, rawKey } = await this.authService.createApiKey(dto);
     await this.auditService.logInfo(AuditAction.API_KEY_CREATED, {
       ...this.auditContext(req, actor),
@@ -140,6 +173,7 @@ export class AuthController {
     @CurrentApiKey() actor?: ApiKey,
   ): Promise<ApiKeyResponseDto> {
     const before = await this.authService.findOne(id);
+    this.assertMayGrantSessions(dto.allowedSessions, actor, before.allowedSessions);
     const k = await this.authService.update(id, dto);
     await this.auditService.logInfo(AuditAction.API_KEY_UPDATED, {
       ...this.auditContext(req, actor),

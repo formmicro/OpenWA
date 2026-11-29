@@ -385,3 +385,18 @@ test('cross-tab auth sync clears a sibling tab on logout without sending a secon
     'expected GET /auth/session re-hydration on same-apiKeyId cross-tab login',
   );
 });
+
+test('startup validation: ok + role carries privacy mode refusing the key content', () => {
+  assert.deepEqual(resolveStartupValidation(200, { valid: true, role: 'admin', contentDenied: true }), {
+    action: 'role',
+    role: 'admin',
+    scoped: false,
+    contentDenied: true,
+  });
+  // Anything but a literal true leaves the field out.
+  assert.deepEqual(resolveStartupValidation(200, { valid: true, role: 'admin', contentDenied: 'yes' }), {
+    action: 'role',
+    role: 'admin',
+    scoped: false,
+  });
+});

@@ -52,6 +52,21 @@ export function RoleProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // Privacy mode refuses an unscoped key every conversation route, so the UI hides those pages
+  // instead of sending requests the server will answer with 403.
+  const [contentDenied, setContentDeniedState] = useState(
+    () => sessionStorage.getItem('openwa_content_denied') === 'true',
+  );
+
+  const setContentDenied = useCallback((denied: boolean) => {
+    setContentDeniedState(denied);
+    if (denied) {
+      sessionStorage.setItem('openwa_content_denied', 'true');
+    } else {
+      sessionStorage.removeItem('openwa_content_denied');
+    }
+  }, []);
+
   const [apiKeyId, setApiKeyIdState] = useState<string | null>(() => getActiveApiKeyId());
 
   const setApiKeyId = useCallback((newApiKeyId: string | null) => {
@@ -76,6 +91,8 @@ export function RoleProvider({ children }: { children: ReactNode }) {
       setEngineType,
       scoped,
       setScoped,
+      contentDenied,
+      setContentDenied,
       apiKeyId,
       setApiKeyId,
       sessionEpoch,
@@ -88,6 +105,8 @@ export function RoleProvider({ children }: { children: ReactNode }) {
       setEngineType,
       scoped,
       setScoped,
+      contentDenied,
+      setContentDenied,
       apiKeyId,
       setApiKeyId,
       sessionEpoch,

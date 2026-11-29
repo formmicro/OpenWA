@@ -9,6 +9,7 @@ import { CreateWebhookDto, UpdateWebhookDto } from './dto';
 import { createLogger } from '../../common/services/logger.service';
 import { WEBHOOK_PRUNE_SHUTDOWN_WAIT_MS } from '../../common/services/shutdown-budget';
 import { resolveSessionScope } from '../../common/security/session-scope';
+import { isWebhookUrlAllowedInPrivacyMode, PRIVACY_MODE_WEBHOOK_HOST_DENIED } from '../../common/security/privacy-mode';
 import { pruneInBatches } from '../../common/utils/batched-prune';
 import { startGuardedInterval } from '../../common/utils/guarded-interval';
 import { ListOptions, resolveListWindow } from '../../common/utils/paginate';
@@ -197,6 +198,7 @@ export class WebhookService implements OnModuleInit, OnModuleDestroy {
     if (parsed && (parsed.username !== '' || parsed.password !== '')) {
       throw new BadRequestException('Webhook URL must not contain credentials (userinfo)');
     }
+    if (!isWebhookUrlAllowedInPrivacyMode(url)) throw new BadRequestException(PRIVACY_MODE_WEBHOOK_HOST_DENIED);
     if (!isSsrfProtectionEnabled()) return;
     try {
       await assertSafeFetchUrl(url);

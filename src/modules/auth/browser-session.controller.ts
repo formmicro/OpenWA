@@ -2,7 +2,8 @@ import { Controller, Delete, Get, HttpCode, HttpStatus, Post, Req, Res, Unauthor
 import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
-import { CurrentApiKey, HeaderAuthOnly, Public } from './decorators/auth.decorators';
+import { CurrentApiKey, HeaderAuthOnly, Public, PlatformRoute } from './decorators/auth.decorators';
+import { isContentDenied } from '../../common/security/privacy-mode';
 import { ApiKey } from './entities/api-key.entity';
 import { BrowserSessionLogoutResponseDto, BrowserSessionResponseDto } from './dto';
 import { BrowserSessionService } from './browser-session.service';
@@ -18,6 +19,7 @@ import { presentedApiKey } from '../../common/security/bearer-token';
 
 @ApiTags('auth')
 @Controller('auth')
+@PlatformRoute()
 export class BrowserSessionController {
   constructor(
     private readonly browserSessionService: BrowserSessionService,
@@ -60,6 +62,7 @@ export class BrowserSessionController {
       role: apiKey.role,
       engineType: this.engineFactory.getCurrentEngine(),
       scoped: (apiKey.allowedSessions?.length ?? 0) > 0,
+      contentDenied: isContentDenied(apiKey),
       apiKeyId: apiKey.id,
     };
   }
@@ -82,6 +85,7 @@ export class BrowserSessionController {
       role: apiKey.role,
       engineType: this.engineFactory.getCurrentEngine(),
       scoped: (apiKey.allowedSessions?.length ?? 0) > 0,
+      contentDenied: isContentDenied(apiKey),
       apiKeyId: apiKey.id,
     };
   }

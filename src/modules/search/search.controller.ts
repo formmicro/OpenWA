@@ -1,7 +1,7 @@
 import { Controller, Get, Query, BadRequestException } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiQuery } from '@nestjs/swagger';
 import { SearchResultsResponseDto } from './dto/search-response.dto';
-import { ChatScoped, CurrentApiKey, RequireRole } from '../auth/decorators/auth.decorators';
+import { ChatScoped, CurrentApiKey, RequireRole, ContentRoute } from '../auth/decorators/auth.decorators';
 import { ChatScopeService } from '../auth/chat-scope.service';
 import { ApiKey, ApiKeyRole } from '../auth/entities/api-key.entity';
 import { SearchService } from './search.service';
@@ -16,6 +16,7 @@ import type { SearchResults } from './search.types';
 
 @ApiTags('search')
 @Controller('search')
+@ContentRoute()
 export class SearchController {
   constructor(
     private readonly searchService: SearchService,

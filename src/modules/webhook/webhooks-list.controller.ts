@@ -9,13 +9,14 @@ import {
   WebhookRedriveResultDto,
 } from './dto';
 import { WebhookDeliveryFailure } from './entities/webhook-delivery-failure.entity';
-import { RequireRole, CurrentApiKey } from '../auth/decorators/auth.decorators';
+import { RequireRole, CurrentApiKey, ContentRoute } from '../auth/decorators/auth.decorators';
 import { ApiKey, ApiKeyRole } from '../auth/entities/api-key.entity';
 import { AuditService } from '../audit/audit.service';
 import { AuditAction } from '../audit/entities/audit-log.entity';
 
 @ApiTags('webhooks')
 @Controller('webhooks')
+@ContentRoute()
 export class WebhooksListController {
   constructor(
     private readonly webhookService: WebhookService,

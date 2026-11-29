@@ -10,6 +10,7 @@ export interface LoginSessionResult {
   role?: string;
   engineType?: string;
   scoped?: boolean;
+  contentDenied?: boolean;
   apiKeyId?: string;
 }
 
@@ -51,6 +52,7 @@ export function Login({ onLogin }: LoginProps) {
           role?: string;
           engineType?: string;
           scoped?: unknown;
+          contentDenied?: unknown;
           apiKeyId?: unknown;
         } = await response.json().catch(() => ({}));
         // A 200 is the gateway's answer only if it says the session is valid: a reverse proxy
@@ -64,6 +66,7 @@ export function Login({ onLogin }: LoginProps) {
           role: data.role,
           engineType: typeof data.engineType === 'string' ? data.engineType : undefined,
           scoped: data.scoped === true,
+          contentDenied: data.contentDenied === true,
           apiKeyId: typeof data.apiKeyId === 'string' && data.apiKeyId.length > 0 ? data.apiKeyId : undefined,
         });
       } else {

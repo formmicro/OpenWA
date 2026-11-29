@@ -17,7 +17,7 @@ import {
   StorageFileCountResponseDto,
   StorageImportResponseDto,
 } from './dto/infra-response.dto';
-import { RequireRole, RequireUnscopedKey } from '../auth/decorators/auth.decorators';
+import { RequireRole, RequireUnscopedKey, PlatformRoute, ContentRoute } from '../auth/decorators/auth.decorators';
 import { ApiKeyRole } from '../auth/entities/api-key.entity';
 import { isPathWithin } from '../../common/utils/path-safety';
 import { ensurePrivateDir } from '../../common/utils/private-dir.util';
@@ -47,6 +47,7 @@ const WALK_REFUSED_DESCRIPTION =
 // class level, which also covers routes added later. @Public routes are unaffected: the guard
 // returns before it reads this metadata.
 @RequireUnscopedKey()
+@PlatformRoute()
 export class InfraStorageController implements OnApplicationBootstrap {
   private readonly logger = createLogger('InfraStorageController');
 
@@ -173,6 +174,7 @@ export class InfraStorageController implements OnApplicationBootstrap {
     };
   }
 
+  @ContentRoute() // privacy mode: the dump carries message bodies and media
   @Get('storage/export')
   @RequireRole(ApiKeyRole.ADMIN)
   @ApiOperation({ summary: 'Export all storage files as tar.gz' })
@@ -265,6 +267,7 @@ export class InfraStorageController implements OnApplicationBootstrap {
     };
   }
 
+  @ContentRoute() // privacy mode: restoring storage can replace session credentials and plugin files
   @Post('storage/import')
   @HttpCode(HttpStatus.OK)
   @RequireRole(ApiKeyRole.ADMIN)

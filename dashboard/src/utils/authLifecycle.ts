@@ -181,7 +181,14 @@ export function isKeyUnusable(status: number, message: unknown): boolean {
 }
 
 export type StartupValidation =
-  | { action: 'role'; role: UserRole; scoped: boolean; engineType?: string; apiKeyId?: string }
+  | {
+      action: 'role';
+      role: UserRole;
+      scoped: boolean;
+      contentDenied?: boolean;
+      engineType?: string;
+      apiKeyId?: string;
+    }
   | { action: 'logout' }
   | { action: 'keep' };
 
@@ -196,12 +203,21 @@ export type StartupValidation =
  */
 export function resolveStartupValidation(
   status: number,
-  body: { valid?: boolean; role?: string; engineType?: string; scoped?: unknown; apiKeyId?: unknown } | null,
+  body: {
+    valid?: boolean;
+    role?: string;
+    engineType?: string;
+    scoped?: unknown;
+    contentDenied?: unknown;
+    apiKeyId?: unknown;
+  } | null,
 ): StartupValidation {
   if (status === 401 || status === 403) return { action: 'logout' };
   if (status < 200 || status >= 300) return { action: 'keep' };
   if (body?.valid && isUserRole(body.role)) {
     const decision: StartupValidation = { action: 'role', role: body.role, scoped: body.scoped === true };
+    // Present only when privacy mode refuses this key the conversation routes.
+    if (body.contentDenied === true) decision.contentDenied = true;
     if (typeof body.engineType === 'string') decision.engineType = body.engineType;
     if (typeof body.apiKeyId === 'string' && body.apiKeyId.length > 0) decision.apiKeyId = body.apiKeyId;
     return decision;

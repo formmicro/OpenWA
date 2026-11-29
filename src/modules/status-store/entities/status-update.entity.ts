@@ -1,6 +1,7 @@
 import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 import { bigintToNumberTransformer } from '../../message/entities/message.entity';
 import { NulFreeTransformer } from '../../../common/transformers/nul-free.transformer';
+import { ContentFreeTransformer } from '../../../common/transformers/content-free.transformer';
 
 @Entity('status_updates')
 @Index('IDX_status_updates_sessionId_contactJid', ['sessionId', 'contactJid'])
@@ -16,10 +17,10 @@ export class StatusUpdate {
   @Column()
   contactJid!: string;
 
-  @Column({ nullable: true, transformer: NulFreeTransformer })
+  @Column({ nullable: true, transformer: [NulFreeTransformer, ContentFreeTransformer] })
   contactName?: string;
 
-  @Column({ nullable: true, transformer: NulFreeTransformer })
+  @Column({ nullable: true, transformer: [NulFreeTransformer, ContentFreeTransformer] })
   contactPushName?: string;
 
   /** Engine status id, e.g. false_status@broadcast_<hash>. */
@@ -29,7 +30,7 @@ export class StatusUpdate {
   @Column()
   type!: 'text' | 'image' | 'video' | 'voice';
 
-  @Column({ type: 'text', nullable: true, transformer: NulFreeTransformer })
+  @Column({ type: 'text', nullable: true, transformer: [NulFreeTransformer, ContentFreeTransformer] })
   caption?: string;
 
   /**
@@ -47,7 +48,7 @@ export class StatusUpdate {
   @Column({ default: false })
   mediaOmitted!: boolean;
 
-  /** 'over_cap' | 'engine_omitted' | 'write_failed' — null when media is present or type is text. */
+  /** 'over_cap' | 'engine_omitted' | 'write_failed' | 'not_stored' (STORE_MESSAGE_CONTENT=false) — null when media is present or type is text. */
   @Column({ nullable: true })
   omitReason?: string;
 

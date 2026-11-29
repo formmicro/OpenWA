@@ -4,6 +4,7 @@ import { containsNul } from '../../common/validation/no-nul-character';
 import type { AuthService } from '../../modules/auth/auth.service';
 import type { ChatScopeService } from '../../modules/auth/chat-scope.service';
 import type { AnyToolDescriptor } from './tool-descriptor';
+import { isContentDenied, PRIVACY_MODE_CONTENT_DENIED } from '../../common/security/privacy-mode';
 
 /**
  * Run one tool call with REST-equivalent guarantees, reusing core's own auth:
@@ -65,6 +66,12 @@ export async function invokeTool(
 
     if (tool.requiredRole && !authService.hasPermission(apiKey, tool.requiredRole)) {
       throw new ForbiddenException('API key lacks the required role');
+    }
+
+    // Privacy mode: a key with no session restriction runs only tools marked privacyPlatform, the MCP
+    // twin of the REST guard's @PlatformRoute default deny.
+    if (isContentDenied(apiKey) && !tool.privacyPlatform) {
+      throw new ForbiddenException(PRIVACY_MODE_CONTENT_DENIED);
     }
 
     // Restricted keys may reach only explicitly fenced, filtered or chat-independent tools.

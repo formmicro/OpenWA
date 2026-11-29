@@ -3,11 +3,12 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
 import { TemplateService } from './template.service';
 import { CreateTemplateDto, UpdateTemplateDto, TemplateResponseDto } from './dto';
 import { Template } from './entities/template.entity';
-import { RequireRole } from '../auth/decorators/auth.decorators';
+import { RequireRole, ContentRoute } from '../auth/decorators/auth.decorators';
 import { ApiKeyRole } from '../auth/entities/api-key.entity';
 
 @ApiTags('templates')
 @Controller('sessions/:sessionId/templates')
+@ContentRoute()
 export class TemplateController {
   constructor(private readonly templateService: TemplateService) {}
 

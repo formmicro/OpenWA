@@ -16,6 +16,7 @@ import { resolveJidCandidates } from '../../engine/identity/jid-candidates';
 import { createLogger } from '../../common/services/logger.service';
 import { SHUTDOWN_MAINTENANCE_WAIT_MS } from '../../common/services/shutdown-budget';
 import { captureSessionWrites, SessionWriteScope } from '../../common/utils/session-write-scope';
+import { isMessageContentStorageEnabled } from '../../common/security/privacy-mode';
 
 /** A status/story lives for 24h from posting, matching WhatsApp's own expiry. Exported for the
  * session service's seed, which skips backfilling statuses that have already run out their TTL. */
@@ -235,6 +236,13 @@ export class StatusStoreService implements OnModuleInit, OnModuleDestroy {
     const media = s.media;
     if (!media) {
       row.mediaOmitted = false;
+      return false;
+    }
+
+    // STORE_MESSAGE_CONTENT=false (privacy plan, Phase 3): a status's media is content and never reaches disk.
+    if (!isMessageContentStorageEnabled()) {
+      row.mediaOmitted = true;
+      row.omitReason = 'not_stored';
       return false;
     }
 

@@ -4,12 +4,13 @@ import { CallAckResponseDto } from './dto/call-response.dto';
 import { CreateCallLinkDto } from './dto/create-call-link.dto';
 import { CallLinkResponseDto } from './dto/call-link-response.dto';
 import { CallService } from './call.service';
-import { RequireRole } from '../auth/decorators/auth.decorators';
+import { RequireRole, ContentRoute } from '../auth/decorators/auth.decorators';
 import { ApiKeyRole } from '../auth/entities/api-key.entity';
 import { ENGINE_NOT_READY_409 } from '../../common/openapi/engine-status-responses';
 
 @ApiTags('calls')
 @Controller('sessions/:sessionId/calls')
+@ContentRoute()
 export class CallController {
   constructor(private readonly callService: CallService) {}
 

@@ -14,7 +14,7 @@ import { producerReady } from '../queue/redis-connection';
 import { ConfigService } from '@nestjs/config';
 import { DataSource } from 'typeorm';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { Public, RequireRole, RequireUnscopedKey } from '../auth/decorators/auth.decorators';
+import { Public, RequireRole, RequireUnscopedKey, PlatformRoute } from '../auth/decorators/auth.decorators';
 import { ApiKeyRole } from '../auth/entities/api-key.entity';
 import { EngineFactory } from '../../engine/engine.factory';
 import { getEffectiveWebVersionInfo, resolveCurrentWebVersion } from '../../engine/wa-web-version';
@@ -114,6 +114,7 @@ const DASHBOARD_PINNABLE_ENV_KEYS = [
 // class level, which also covers routes added later. @Public routes are unaffected: the guard
 // returns before it reads this metadata.
 @RequireUnscopedKey()
+@PlatformRoute()
 export class InfraStatusController {
   private readonly logger = createLogger('InfraStatusController');
 

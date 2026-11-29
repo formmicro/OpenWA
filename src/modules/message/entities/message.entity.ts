@@ -1,6 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, Index, ValueTransformer } from 'typeorm';
 import { jsonColumnType } from '../../../common/utils/column-types';
 import { NulFreeTransformer } from '../../../common/transformers/nul-free.transformer';
+import { ContentFreeTransformer } from '../../../common/transformers/content-free.transformer';
 
 /**
  * A `bigint` column reads back as a string on PostgreSQL (pg avoids >2^53 precision loss) but as a
@@ -68,7 +69,7 @@ export class Message {
 
   /** The sender's contact name (pushName) as the engine reported it: in a group that is the member, not
    *  the group. Null on legacy rows and on rows that carried no contact. */
-  @Column({ nullable: true, transformer: NulFreeTransformer })
+  @Column({ nullable: true, transformer: [NulFreeTransformer, ContentFreeTransformer] })
   chatName?: string;
 
   /**
@@ -86,7 +87,7 @@ export class Message {
   @Column()
   to!: string;
 
-  @Column({ type: 'text', nullable: true, transformer: NulFreeTransformer })
+  @Column({ type: 'text', nullable: true, transformer: [NulFreeTransformer, ContentFreeTransformer] })
   body!: string;
 
   @Column({ default: 'text' })
@@ -101,7 +102,8 @@ export class Message {
   @Column({ type: 'bigint', nullable: true, transformer: bigintToNumberTransformer })
   timestamp!: number;
 
-  @Column({ type: jsonColumnType(), nullable: true })
+  // Media, quoted message, poll, call and buttons: content, so ContentFreeTransformer drops it too.
+  @Column({ type: jsonColumnType(), nullable: true, transformer: ContentFreeTransformer })
   metadata!: Record<string, unknown>;
 
   /**

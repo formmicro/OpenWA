@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { In, LessThan, Repository } from 'typeorm';
 import type * as BaileysLib from '@whiskeysockets/baileys';
 import type { WAMessage } from '@whiskeysockets/baileys';
 import { BaileysStoredMessage } from './baileys-stored-message.entity';
@@ -229,6 +229,13 @@ export class BaileysMessageStoreService implements BaileysMessageStore {
     sessionId: string,
     limit = positiveIntFromEnv('BAILEYS_MESSAGE_STORE_LIMIT', 5000),
   ): Promise<void> {
+    // Age cap (BAILEYS_MESSAGE_STORE_TTL_HOURS, unset = none): each row is a whole serialized message, text
+    // and media keys included, kept only so reply/forward/react/delete-by-id can find it. The privacy plan
+    // (Phase 3) bounds it in time as well as in count. Sub-second precision does not matter at an hour scale.
+    const ttlHours = positiveIntFromEnv('BAILEYS_MESSAGE_STORE_TTL_HOURS', 0);
+    if (ttlHours > 0) {
+      await this.repo.delete({ sessionId, createdAt: LessThan(new Date(Date.now() - ttlHours * 3_600_000)) });
+    }
     const cutoff = await this.repo.find({
       where: { sessionId },
       order: { createdAt: 'DESC', id: 'DESC' },

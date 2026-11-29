@@ -1,12 +1,13 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { RequireRole } from '../auth/decorators/auth.decorators';
+import { RequireRole, ContentRoute } from '../auth/decorators/auth.decorators';
 import { ApiKeyRole } from '../auth/entities/api-key.entity';
 import { AutomationRulesService } from './automation-rules.service';
 import { AutomationRuleResponseDto, CreateAutomationRuleDto, UpdateAutomationRuleDto } from './dto/automation-rule.dto';
 
 @ApiTags('automation')
 @Controller('sessions/:sessionId/automation-rules')
+@ContentRoute()
 export class AutomationRuleController {
   constructor(private readonly automationRules: AutomationRulesService) {}
 

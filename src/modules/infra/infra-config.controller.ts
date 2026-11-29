@@ -14,7 +14,7 @@ import {
 import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
 import { InfraConfigResponseDto, InfraConfigSaveResponseDto, InfraRestartResponseDto } from './dto/infra-response.dto';
 import { RestartDto } from './dto/restart.dto';
-import { RequireRole, RequireUnscopedKey } from '../auth/decorators/auth.decorators';
+import { RequireRole, RequireUnscopedKey, PlatformRoute } from '../auth/decorators/auth.decorators';
 import { ApiKeyRole } from '../auth/entities/api-key.entity';
 import { writeSecretFile } from '../../common/utils/secret-file';
 import { EngineFactory } from '../../engine/engine.factory';
@@ -111,6 +111,7 @@ interface RestartResult {
 // class level, which also covers routes added later. @Public routes are unaffected: the guard
 // returns before it reads this metadata.
 @RequireUnscopedKey()
+@PlatformRoute()
 export class InfraConfigController {
   private readonly logger = createLogger('InfraConfigController');
   // data/.env.generated as the first save of this process found it, so the overlay this process booted from. A restart

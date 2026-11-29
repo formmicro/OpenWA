@@ -3,7 +3,7 @@ import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ConversionStatusResponseDto, ConvertedMediaResponseDto } from './dto/media-response.dto';
 import { MediaConversionService } from './media-conversion.service';
 import { ConvertMediaDto } from './dto/convert-media.dto';
-import { RequireRole } from '../auth/decorators/auth.decorators';
+import { RequireRole, ContentRoute } from '../auth/decorators/auth.decorators';
 import { ApiKeyRole } from '../auth/entities/api-key.entity';
 import { MEDIA_URL_PROXY_503 } from '../../common/openapi/engine-status-responses';
 
@@ -23,6 +23,7 @@ import { MEDIA_URL_PROXY_503 } from '../../common/openapi/engine-status-response
 // 3.0 does not allow and a generated client cannot satisfy.
 @ApiParam({ name: 'sessionId', type: String, description: 'Session ID the API key must be authorized for' })
 @Controller('sessions/:sessionId/media')
+@ContentRoute()
 export class MediaController {
   constructor(private readonly mediaConversion: MediaConversionService) {}
 

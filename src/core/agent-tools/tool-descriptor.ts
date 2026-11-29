@@ -37,6 +37,11 @@ export interface ToolDescriptor<I = unknown> {
   sessionScoped?: boolean;
   /** Allowed chat input fields, a filtered list, or a chat-independent operation. Unmarked tools deny restricted keys. */
   chatScope?: readonly string[] | 'filtered' | 'agnostic';
+  /**
+   * Reveals no conversation (the MCP twin of @PlatformRoute). With PRIVACY_MODE=true a key with no
+   * session restriction may run ONLY tools carrying this mark; every other tool refuses it.
+   */
+  privacyPlatform?: boolean;
   /** The quote resolves within the authorized chat, as it does on the REST reply route. */
   chatQuotedAllowed?: boolean;
   /**

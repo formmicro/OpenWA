@@ -92,6 +92,7 @@ import type {
 import { SUBSCRIBABLE_EVENTS, buildRoomName } from './dto/ws-messages.dto';
 import type { DeliveryStatus, MessageReceiptStatus } from '../../engine/interfaces/whatsapp-engine.interface';
 import { WILDCARD_EXCLUDED_EVENTS } from '../../common/utils/wildcard-events';
+import { isContentDenied, PLATFORM_WS_EVENTS, PRIVACY_MODE_CONTENT_DENIED } from '../../common/security/privacy-mode';
 
 // The events a chat-restricted key may receive, each delivered only for a chat inside its allowlist.
 // group.join_request is not one of them: it names the people asking to join, who are outside the
@@ -1031,13 +1032,28 @@ export class EventsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
       );
     }
 
-    const permittedEvents = chatRestricted
+    // Privacy mode: a key with no session restriction is a platform key and receives the session
+    // lifecycle only. '*' is expanded to those named events, so the socket never joins an event-'*'
+    // room, which every chat event is broadcast to. Checked before the chat fence: a platform key that
+    // also carries allowedChats still has no session confinement, so it gets no chat event either.
+    const contentDenied = isContentDenied(subscriberKey);
+    if (contentDenied) {
+      const platformEvents = validEvents.includes('*')
+        ? [...PLATFORM_WS_EVENTS]
+        : validEvents.filter(event => PLATFORM_WS_EVENTS.includes(event));
+      if (platformEvents.length === 0) {
+        return this.createError('FORBIDDEN_EVENTS', PRIVACY_MODE_CONTENT_DENIED, requestId);
+      }
+      validEvents.splice(0, validEvents.length, ...platformEvents);
+    }
+    const fenceChats = chatRestricted && !contentDenied;
+    const permittedEvents = fenceChats
       ? validEvents.filter(event => event === '*' || CHAT_EVENTS.has(event))
       : validEvents;
     if (permittedEvents.length === 0) {
       return this.createError('FORBIDDEN_EVENTS', 'API key may subscribe only to chat events', requestId);
     }
-    const chats = chatRestricted ? [...this.chatScope.scopeFor(subscriberKey)!.allowed] : undefined;
+    const chats = fenceChats ? [...this.chatScope.scopeFor(subscriberKey)!.allowed] : undefined;
     // A socket holds every room it asks for, so events x chats rooms that exceed the cap can never fit.
     // Refused here, before the names are built: a large allowlist made each refused frame cost real time.
     // No amount of unsubscribing makes that fit, so the reply names the cost per event, not the generic text.

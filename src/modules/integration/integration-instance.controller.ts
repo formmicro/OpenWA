@@ -12,7 +12,7 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
-import { CurrentApiKey, RequireRole } from '../auth/decorators/auth.decorators';
+import { CurrentApiKey, RequireRole, ContentRoute } from '../auth/decorators/auth.decorators';
 import { type ApiKey, ApiKeyRole } from '../auth/entities/api-key.entity';
 import { AuditAction } from '../audit/entities/audit-log.entity';
 import { AuditService } from '../audit/audit.service';
@@ -45,6 +45,7 @@ const contributedConfig = (inst: PluginInstance): Record<string, unknown> | unde
 @ApiTags('integration')
 @Controller('integration/plugins/:pluginId/instances')
 @RequireRole(ApiKeyRole.ADMIN)
+@ContentRoute()
 export class IntegrationInstanceController {
   constructor(
     private readonly instances: PluginInstanceService,

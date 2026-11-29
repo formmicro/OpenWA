@@ -3,11 +3,22 @@ import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { MessageStatsResponseDto, OverviewStatsResponseDto, SessionStatsResponseDto } from './dto/stats-response.dto';
 import { StatsService } from './stats.service';
 import { StatsQueryDto } from './dto/stats-query.dto';
-import { RequireRole, RequireUnscopedKey } from '../auth/decorators/auth.decorators';
-import { ApiKeyRole } from '../auth/entities/api-key.entity';
+import { RequireRole, RequireUnscopedKey, PlatformRoute, CurrentApiKey } from '../auth/decorators/auth.decorators';
+import { ApiKey, ApiKeyRole } from '../auth/entities/api-key.entity';
+import { isContentDenied } from '../../common/security/privacy-mode';
+
+/**
+ * Privacy mode: counts are platform data, but `topChats` names who the account talks to (chat id and
+ * contact name), so a platform key gets the aggregate without it. Returns a copy: the service memoizes
+ * its results, and the cached object is shared with session-scoped callers.
+ */
+function withoutTopChats<T extends { topChats: unknown[] }>(stats: T, apiKey?: ApiKey): T {
+  return apiKey && isContentDenied(apiKey) ? { ...stats, topChats: [] } : stats;
+}
 
 @ApiTags('statistics')
 @Controller('stats')
+@PlatformRoute()
 export class StatsController {
   constructor(private readonly statsService: StatsService) {}
 
@@ -40,8 +51,8 @@ export class StatsController {
     status: 400,
     description: 'A query value is invalid, or the query carries a field the DTO does not declare.',
   })
-  async getMessageStats(@Query() query: StatsQueryDto) {
-    return this.statsService.getMessageStats(query.period || '24h');
+  async getMessageStats(@Query() query: StatsQueryDto, @CurrentApiKey() apiKey?: ApiKey) {
+    return withoutTopChats(await this.statsService.getMessageStats(query.period || '24h'), apiKey);
   }
 
   @Get('sessions/:sessionId')
@@ -52,7 +63,7 @@ export class StatsController {
     type: SessionStatsResponseDto,
   })
   @ApiResponse({ status: 404, description: 'Session not found' })
-  async getSessionStats(@Param('sessionId') sessionId: string) {
-    return this.statsService.getSessionStats(sessionId);
+  async getSessionStats(@Param('sessionId') sessionId: string, @CurrentApiKey() apiKey?: ApiKey) {
+    return withoutTopChats(await this.statsService.getSessionStats(sessionId), apiKey);
   }
 }

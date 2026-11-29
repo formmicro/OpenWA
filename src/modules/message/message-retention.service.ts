@@ -1,11 +1,13 @@
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, LessThan, Repository } from 'typeorm';
+import { In, IsNull, LessThan, Not, Repository } from 'typeorm';
+import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 import { Message } from './entities/message.entity';
 import { BatchStatus, MessageBatch } from './entities/message-batch.entity';
 import { createLogger } from '../../common/services/logger.service';
 import { PRUNE_BATCH_SIZE, pruneInBatches } from '../../common/utils/batched-prune';
 import { resolveNonNegativeIntEnv } from '../../config/configuration';
+import { isMessageContentStorageEnabled } from '../../common/security/privacy-mode';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -65,6 +67,7 @@ export class MessageRetentionService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = createLogger('MessageRetentionService');
   private timer?: ReturnType<typeof setInterval>;
   private followUp?: ReturnType<typeof setTimeout>;
+  private scrubFollowUp?: ReturnType<typeof setTimeout>;
   private stopped = false;
   private inFlight?: Promise<void>;
 
@@ -74,6 +77,7 @@ export class MessageRetentionService implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   onModuleInit(): void {
+    if (!isMessageContentStorageEnabled()) this.startContentScrub();
     const days = resolveMessageRetentionDays();
     if (days <= 0) {
       this.logger.log('Message retention disabled (MESSAGE_RETENTION_DAYS unset or <= 0)');
@@ -106,10 +110,60 @@ export class MessageRetentionService implements OnModuleInit, OnModuleDestroy {
     this.timer.unref?.();
   }
 
+  /**
+   * STORE_MESSAGE_CONTENT=false keeps content out of new rows (ContentFreeTransformer); this clears it from
+   * the rows written before the switch, so the promise covers the whole table. Same short statements as the
+   * prune, and it runs until no row carries content. The SQLite full-text index follows through its update
+   * trigger. A database backup taken before the switch still holds the content: discard it separately.
+   */
+  private startContentScrub(): void {
+    const pass = (): void => {
+      this.scrubContent()
+        .then(cleared => {
+          if (cleared > 0) {
+            this.logger.log(`Cleared stored content from ${cleared} message(s) (STORE_MESSAGE_CONTENT=false)`, {
+              action: 'message_content_scrubbed',
+              cleared,
+            });
+          }
+          if (cleared >= MAX_ROWS_PER_RUN && !this.stopped) {
+            this.scrubFollowUp = setTimeout(pass, CAPPED_RUN_FOLLOW_UP_MS);
+            this.scrubFollowUp.unref?.();
+          }
+        })
+        .catch(err =>
+          this.logger.error('Message content scrub failed', err instanceof Error ? err.stack : String(err)),
+        );
+    };
+    pass();
+  }
+
+  /** One bounded pass of the content scrub. Returns how many rows it cleared. */
+  async scrubContent(): Promise<number> {
+    let cleared = 0;
+    while (cleared < MAX_ROWS_PER_RUN && !this.stopped) {
+      const rows = await this.messages.find({
+        select: { id: true },
+        where: [{ body: Not(IsNull()) }, { chatName: Not(IsNull()) }, { metadata: Not(IsNull()) }],
+        take: PRUNE_BATCH_SIZE,
+      });
+      if (rows.length === 0) break;
+      await this.messages.update({ id: In(rows.map(row => row.id)) }, {
+        body: null,
+        chatName: null,
+        metadata: null,
+      } as unknown as QueryDeepPartialEntity<Message>);
+      cleared += rows.length;
+      await new Promise(resolve => setImmediate(resolve));
+    }
+    return cleared;
+  }
+
   async onModuleDestroy(): Promise<void> {
     this.stopped = true;
     if (this.timer) clearInterval(this.timer);
     clearTimeout(this.followUp);
+    clearTimeout(this.scrubFollowUp);
     await this.inFlight?.catch(() => undefined);
   }
 

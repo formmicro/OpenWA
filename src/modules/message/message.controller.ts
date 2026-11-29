@@ -48,7 +48,13 @@ import {
   ClickButtonDto,
   UnpinMessageDto,
 } from './dto/message-actions.dto';
-import { ChatQuotedAllowed, ChatScoped, CurrentApiKey, RequireRole } from '../auth/decorators/auth.decorators';
+import {
+  ChatQuotedAllowed,
+  ChatScoped,
+  CurrentApiKey,
+  RequireRole,
+  ContentRoute,
+} from '../auth/decorators/auth.decorators';
 import { type ApiKey, ApiKeyRole } from '../auth/entities/api-key.entity';
 import { ChatScopeService } from '../auth/chat-scope.service';
 import { parseMessageWindow } from './message-window';
@@ -85,6 +91,7 @@ const WWJS_STICKER_CONVERSION_503 =
 
 @ApiTags('messages')
 @Controller('sessions/:sessionId/messages')
+@ContentRoute()
 export class MessageController {
   constructor(
     private readonly messageService: MessageService,

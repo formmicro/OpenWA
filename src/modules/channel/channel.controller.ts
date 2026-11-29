@@ -7,7 +7,7 @@ import { CreateChannelDto } from './dto/create-channel.dto';
 import { MuteChannelDto } from './dto/mute-channel.dto';
 import { DemoteChannelAdminDto } from './dto/demote-channel-admin.dto';
 import { TransferChannelOwnershipDto } from './dto/transfer-channel-ownership.dto';
-import { RequireRole } from '../auth/decorators/auth.decorators';
+import { RequireRole, ContentRoute } from '../auth/decorators/auth.decorators';
 import { ApiKeyRole } from '../auth/entities/api-key.entity';
 import {
   CHANNEL_INVITE_NOT_FOUND_404,
@@ -41,6 +41,7 @@ const WWJS_UNFOLLOWED = ' A repeat of it may meet a channel that is no longer fo
 
 @ApiTags('channels')
 @Controller('sessions/:sessionId/channels')
+@ContentRoute()
 export class ChannelController {
   constructor(private readonly channelService: ChannelService) {}
 

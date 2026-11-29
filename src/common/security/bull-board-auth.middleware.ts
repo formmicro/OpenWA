@@ -9,6 +9,7 @@ import { allowUnauthenticatedAuditRow } from '../../modules/audit/auth-failure-a
 import { KeyRateLimiter, readIpRateLimitConfig } from '../../modules/mcp/mcp-rate-limit';
 import { limiterKeyForIp, resolveClientIp } from '../utils/ip';
 import { presentedApiKey } from './bearer-token';
+import { isPrivacyModeEnabled } from './privacy-mode';
 import { setRequestActor } from '../services/request-context';
 
 /**
@@ -101,6 +102,13 @@ export class BullBoardAuthMiddleware implements NestMiddleware {
       // scope against and must refuse such a key outright.
       if ((apiKey.allowedChats?.length ?? 0) > 0) {
         throw new ForbiddenException('API keys restricted to selected chats cannot access the queue dashboard');
+      }
+
+      // Privacy mode closes the board entirely: it shows the webhook jobs' payloads, which carry message
+      // bodies, and only an unscoped ADMIN key gets this far — exactly the platform key the mode keeps
+      // away from content.
+      if (isPrivacyModeEnabled()) {
+        throw new ForbiddenException('The queue dashboard is disabled in privacy mode');
       }
 
       // Boundary trace of queue-mutation attempts. GET/HEAD are the UI's read/poll traffic; every

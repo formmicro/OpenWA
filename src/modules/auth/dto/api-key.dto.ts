@@ -170,6 +170,13 @@ export class ValidateApiKeyResponseDto {
     example: false,
   })
   scoped?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'Whether privacy mode (PRIVACY_MODE=true) refuses this key every conversation surface, because it has no session restriction; present only when valid.',
+    example: false,
+  })
+  contentDenied?: boolean;
 }
 
 /** Result of `POST /auth/session` and `GET /auth/session`. */

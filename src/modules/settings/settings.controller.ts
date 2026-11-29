@@ -2,7 +2,7 @@ import { Controller, Get } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SettingsResponseDto } from './dto/settings-response.dto';
 import { ConfigService } from '@nestjs/config';
-import { RequireRole, RequireUnscopedKey } from '../auth/decorators/auth.decorators';
+import { RequireRole, RequireUnscopedKey, PlatformRoute } from '../auth/decorators/auth.decorators';
 import { ApiKeyRole } from '../auth/entities/api-key.entity';
 import { isSwaggerEnabled } from '../../config/bootstrap-security';
 
@@ -26,6 +26,7 @@ interface Settings {
 
 @ApiTags('settings')
 @Controller('settings')
+@PlatformRoute()
 export class SettingsController {
   private settings: Settings;
 

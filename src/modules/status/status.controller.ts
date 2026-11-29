@@ -6,7 +6,7 @@ import { StatusService } from './status.service';
 import { retryAfterWhenBusy, storedFileAttachment } from '../../common/storage/storage-transfer';
 import { SendTextStatusDto } from './dto/send-text-status.dto';
 import { SendImageStatusDto, SendVideoStatusDto, SendVoiceStatusDto } from './dto/send-media-status.dto';
-import { RequireRole } from '../auth/decorators/auth.decorators';
+import { RequireRole, ContentRoute } from '../auth/decorators/auth.decorators';
 import { ApiKeyRole } from '../auth/entities/api-key.entity';
 import {
   ENGINE_NOT_READY_409,
@@ -19,6 +19,7 @@ import {
 
 @ApiTags('status')
 @Controller('sessions/:sessionId/status')
+@ContentRoute()
 export class StatusController {
   constructor(private readonly statusService: StatusService) {}
 

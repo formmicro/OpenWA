@@ -777,6 +777,7 @@ describe('BrowserSessionController', () => {
       role: ApiKeyRole.ADMIN,
       engineType: 'baileys',
       scoped: true,
+      contentDenied: false,
       apiKeyId: 'k-admin',
     });
     expect(JSON.stringify(body)).not.toContain('ow_raw_secret');
@@ -827,6 +828,7 @@ describe('BrowserSessionController', () => {
       role: ApiKeyRole.OPERATOR,
       engineType: 'baileys',
       scoped: false,
+      contentDenied: false,
       apiKeyId: 'k-op',
     });
     expect(setHeader).toHaveBeenCalledWith('Cache-Control', 'no-store');

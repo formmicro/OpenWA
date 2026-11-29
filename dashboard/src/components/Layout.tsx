@@ -39,15 +39,16 @@ interface LayoutProps {
 }
 
 // unscopedOnly: every route behind the page refuses a key restricted to selected sessions, whatever its role.
+// content: the page reads or routes conversations, which privacy mode refuses a key with no session restriction.
 const allNavItems = [
   { to: '/', icon: LayoutDashboard, key: 'dashboard' as const, adminOnly: false },
   { to: '/sessions', icon: Smartphone, key: 'sessions' as const, adminOnly: false },
-  { to: '/chats', icon: MessageSquare, key: 'chats' as const, adminOnly: false },
-  { to: '/number-checker', icon: UserCheck, key: 'numberChecker' as const, adminOnly: false },
-  { to: '/webhooks', icon: Webhook, key: 'webhooks' as const, adminOnly: false },
-  { to: '/templates', icon: ClipboardList, key: 'templates' as const, adminOnly: false },
+  { to: '/chats', icon: MessageSquare, key: 'chats' as const, adminOnly: false, content: true },
+  { to: '/number-checker', icon: UserCheck, key: 'numberChecker' as const, adminOnly: false, content: true },
+  { to: '/webhooks', icon: Webhook, key: 'webhooks' as const, adminOnly: false, content: true },
+  { to: '/templates', icon: ClipboardList, key: 'templates' as const, adminOnly: false, content: true },
   { to: '/api-keys', icon: Key, key: 'apiKeys' as const, adminOnly: true, unscopedOnly: true },
-  { to: '/message-tester', icon: Send, key: 'messageTester' as const, adminOnly: false },
+  { to: '/message-tester', icon: Send, key: 'messageTester' as const, adminOnly: false, content: true },
   // Backend /infra/* is ADMIN-only; hide the nav item from non-admins (UX + defense-in-depth).
   { to: '/infrastructure', icon: Server, key: 'infrastructure' as const, adminOnly: true, unscopedOnly: true },
   { to: '/plugins', icon: Puzzle, key: 'plugins' as const, adminOnly: true, unscopedOnly: true },
@@ -77,9 +78,10 @@ export function Layout({ onLogout, userRole }: LayoutProps) {
     }),
   });
 
-  const { scoped } = useRole();
+  const { scoped, contentDenied } = useRole();
   const navItems = allNavItems.filter(
-    item => (!item.adminOnly || userRole === 'admin') && (!item.unscopedOnly || !scoped),
+    item =>
+      (!item.adminOnly || userRole === 'admin') && (!item.unscopedOnly || !scoped) && (!item.content || !contentDenied),
   );
 
   const [isCollapsed, setIsCollapsed] = useState(false);

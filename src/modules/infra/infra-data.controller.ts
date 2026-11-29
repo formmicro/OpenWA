@@ -2,7 +2,7 @@ import { BadRequestException, Body, Controller, Get, HttpCode, HttpStatus, Post,
 import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiQuery } from '@nestjs/swagger';
 import { InfraExportDataResponseDto, InfraImportDataResponseDto } from './dto/infra-response.dto';
 import { ImportDataDto } from './dto/import-data.dto';
-import { RequireRole, RequireUnscopedKey } from '../auth/decorators/auth.decorators';
+import { RequireRole, RequireUnscopedKey, PlatformRoute, ContentRoute } from '../auth/decorators/auth.decorators';
 import { ApiKeyRole } from '../auth/entities/api-key.entity';
 import { InfraDataService, InfraExportDataResult, InfraImportDataResult } from './infra-data.service';
 
@@ -19,9 +19,11 @@ import { InfraDataService, InfraExportDataResult, InfraImportDataResult } from '
 // class level, which also covers routes added later. @Public routes are unaffected: the guard
 // returns before it reads this metadata.
 @RequireUnscopedKey()
+@PlatformRoute()
 export class InfraDataController {
   constructor(private readonly infraData: InfraDataService) {}
 
+  @ContentRoute() // privacy mode: the dump carries message bodies and media
   @Get('export-data')
   @RequireRole(ApiKeyRole.ADMIN)
   @ApiOperation({ summary: 'Export all data from Data DB for migration' })
@@ -55,6 +57,7 @@ export class InfraDataController {
     return this.infraData.exportData({ includePluginSecrets: includeSecrets });
   }
 
+  @ContentRoute() // privacy mode: a restored dump can plant a webhook or automation rule on any session
   @Post('import-data')
   @HttpCode(HttpStatus.OK)
   @RequireRole(ApiKeyRole.ADMIN)

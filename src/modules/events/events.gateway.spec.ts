@@ -964,6 +964,49 @@ describe('EventsGateway session.qr role gate', () => {
     expect(events(named)).toEqual(['message.receipt']);
     expect(events(namedAllSessions)).toEqual(['message.receipt']);
   });
+
+  describe('privacy mode (PRIVACY_MODE=true)', () => {
+    const original = process.env.PRIVACY_MODE;
+    beforeEach(() => {
+      process.env.PRIVACY_MODE = 'true';
+    });
+    afterEach(() => {
+      if (original === undefined) delete process.env.PRIVACY_MODE;
+      else process.env.PRIVACY_MODE = original;
+    });
+    const events = (s: RoomSocket): string[] => s.received.map(m => m.payload.event);
+
+    it('gives an unscoped admin wildcard subscription the session lifecycle and no message', async () => {
+      const admin = await connect('admin');
+      await subscribe(admin, '*', ['*']);
+
+      gateway.emitSessionStatus('sess-1', 'ready');
+      gateway.emitMessage('sess-1', { id: 'm1', chatId: '628111@c.us', body: 'secret' });
+      gateway.emitQRCode('sess-1', 'data:image/png;base64,QR');
+
+      expect(events(admin)).toEqual(['session.status', 'session.qr']);
+      expect([...admin.rooms].some(r => r.endsWith(':*'))).toBe(false);
+    });
+
+    it('refuses an unscoped key that names only content events', async () => {
+      const admin = await connect('admin');
+      const reply = await subscribe(admin, 'sess-1', ['message.received']);
+
+      expect(reply).toEqual(expect.objectContaining({ type: 'error', code: 'FORBIDDEN_EVENTS' }));
+      gateway.emitMessage('sess-1', { id: 'm1', chatId: '628111@c.us', body: 'secret' });
+      expect(events(admin)).toEqual([]);
+    });
+
+    it('still delivers messages to a session-scoped key', async () => {
+      keys.operator.allowedSessions = ['sess-1'];
+      const scoped = await connect('operator');
+      await subscribe(scoped, 'sess-1', ['*']);
+
+      gateway.emitMessage('sess-1', { id: 'm1', chatId: '628111@c.us', body: 'hi' });
+
+      expect(events(scoped)).toEqual(['message.received']);
+    });
+  });
 });
 
 describe('event catalog ⇔ emitter invariants (drift guard)', () => {

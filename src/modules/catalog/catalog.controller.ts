@@ -2,7 +2,7 @@ import { Controller, Get, Post, Param, Body, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { CatalogService } from './catalog.service';
 import { SendProductDto, ProductQueryDto } from './dto/send-product.dto';
-import { ChatScoped, RequireRole } from '../auth/decorators/auth.decorators';
+import { ChatScoped, RequireRole, ContentRoute } from '../auth/decorators/auth.decorators';
 import { ApiKeyRole } from '../auth/entities/api-key.entity';
 import { CatalogDto, PaginatedProductsDto, ProductDto, ProductMessageResponseDto } from './dto/catalog-response.dto';
 import { ENGINE_NOT_READY_409, SEND_503, SESSION_NOT_STARTED_404 } from '../../common/openapi/engine-status-responses';
@@ -21,6 +21,7 @@ const CATALOG_REFUSED_403 = 'WhatsApp refused the catalog query.';
 
 @ApiTags('catalog')
 @Controller('sessions/:sessionId')
+@ContentRoute()
 export class CatalogController {
   constructor(private readonly catalogService: CatalogService) {}
 
